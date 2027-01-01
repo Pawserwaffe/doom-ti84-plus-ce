@@ -8,7 +8,7 @@ Back up your calculator first. The installer writes straight to flash and has on
 - [arTIfiCE](https://yvantt.github.io/arTIfiCE/) (not needed on OS 5.4 and older)
 - [TI Connect CE](https://education.ti.com)
 - [Python 3](https://www.python.org/downloads/)
-- The ZIP from the [releases page](https://github.com/Pawserwaffe/doom-ti84-plus-ce/releases), extracted
+- This repository, downloaded as a ZIP and extracted
 
 ## 1. Make the level files
 
@@ -28,17 +28,17 @@ python doom/tools/convert.py DOOM1.WAD "path/to/jWadUtil/src/main/resources" lev
 
 ## 2. Install the app
 
-Do this before sending the level files, since the installer needs the space.
+Don't send the level files yet. The installer needs the space.
 
-1. Send the five files in `install` to the calculator's archive with TI Connect CE.
+1. Connect the calculator, leave it on the home screen and open TI Connect CE. Drag in the five files from `install`, choose **Archive** as the destination and send them.
 2. Run `GarbageCollect` from the catalog (<kbd>2nd</kbd> <kbd>0</kbd>).
 3. Run `DOOMINST` from arTIfiCE. Don't turn the calculator off while it runs.
 4. Choose **Yes** when it asks to delete the installer files.
-5. Run `GarbageCollect` again.
+5. Run `GarbageCollect` again. If you skip this, a level file can go missing in the next step.
 
 ## 3. Send the level files
 
-Send all 24 files in `levels` to the archive, then check that they are all in the calculator's file list. If one is missing, send it again.
+Send all 24 files in `levels` to the archive the same way, then check that they are all in the calculator's file list. If one is missing, send it again.
 
 Start `DOOMCE` from the <kbd>apps</kbd> menu.
 
@@ -76,7 +76,7 @@ The save is only written to the archive when you quit with <kbd>clear</kbd> or Q
 | `ERROR: BAD ADDRESS` after choosing Yes | The app is installed. Choose Quit and continue with step 2.5. See below before updating. |
 | Calculator is busy | Go back to the home screen and refresh TI Connect CE. |
 
-`BAD ADDRESS` means the installer overwrote one of its own files. A broken `DoomIn` file can stay in the file list and has to be cleared before you install another version. A RAM reset clears it (tested in CEmu), but also erases everything in RAM.
+`BAD ADDRESS` means the installer overwrote one of its own files. A broken `DoomIn` file can stay in the file list and has to be cleared before you install another version. To clear it, archive anything in RAM you want to keep, then reset **All RAM** from <kbd>2nd</kbd> <kbd>+</kbd> <kbd>7</kbd> (tested in CEmu). This erases everything still in RAM. Don't choose a reset that includes the archive.
 
 ## Updating
 
