@@ -1,0 +1,99 @@
+DOOM FOR THE TI-84 PLUS CE - INSTALLATION
+
+Only tested on a TI-84 Plus CE Python with OS 5.8.0.
+
+
+YOU NEED
+
+- About 1.8 MB of free archive. Press 2nd, +, 2 and look at ARC FREE.
+- arTIfiCE on the calculator: https://yvantt.github.io/arTIfiCE/
+  (not needed on OS 5.4 and older)
+- TI Connect CE on the computer: https://education.ti.com
+- A USB cable and a charged calculator
+
+
+BEFORE YOU START
+
+Back up the calculator. The installer writes straight to flash.
+
+
+1. SEND THE APP
+
+1. Connect the calculator, leave it on the home screen and open
+   TI Connect CE.
+2. Drag in the five files from 1-install: DoomIn.0 to DoomIn.3, and
+   DOOMINST.
+3. Choose Archive as the destination and send them.
+
+Don't send the level files yet. The installer needs the space.
+
+
+2. INSTALL THE APP
+
+1. Press 2nd, 0 to open the catalog, pick GarbageCollect and press
+   enter twice. Choose Yes if it asks.
+2. Open arTIfiCE and run DOOMINST. Don't turn the calculator off
+   while it runs.
+3. Choose Yes when it asks to delete the installer files.
+   If you get BAD ADDRESS here, the app is installed. Choose Quit.
+4. Run GarbageCollect again. If you skip this, a level file can go
+   missing in the next step.
+
+
+3. SEND THE LEVELS
+
+1. Drag in all 24 files from 2-levels: DOOMD0 to DOOMD23.
+2. Choose Archive as the destination and send them.
+3. Check that all 24 are in the calculator's file list. Send any
+   missing ones again.
+
+
+4. PLAY
+
+Press apps and choose DOOMCE.
+
+  Arrows          Move and turn
+  2nd             Fire, back in menus
+  alpha or enter  Use, open doors
+  stat / vars     Strafe left / right
+  y= / graph      Change weapon
+  X,T,theta,n     Walk
+  trace           Map
+  zoom            Detail
+  mode            Menu
+  clear           Quit
+
+For yes/no prompts, enter is yes and 2nd is no.
+
+The game saves when you reach a new level. Quit with clear or Quit
+Game, or the save is lost.
+
+
+PROBLEMS
+
+Out of archive space
+  Run GarbageCollect, or delete something you don't need.
+
+Already installed
+  Press 2nd, +, 2, open Apps and delete DOOMCE. Then run DOOMINST again.
+
+Unsupported OS version
+  The installer doesn't support your OS.
+
+Calculator is busy
+  Go to the home screen and refresh TI Connect CE.
+
+
+REINSTALLING
+
+1. Delete DOOMCE and the DOOMD files. Keep DOOMSAV, which is your save.
+2. If you got BAD ADDRESS last time, a broken DoomIn file is probably
+   still in the file list. Archive anything in RAM you want to keep,
+   then press 2nd, +, 7, 1, 2 to reset RAM. This erases everything
+   still in RAM. Don't choose a reset that includes the archive.
+3. Start again from step 1.
+
+
+REMOVING IT
+
+Delete DOOMCE, DOOMD0 to DOOMD23 and DOOMSAV.
