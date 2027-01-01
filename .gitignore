@@ -1,0 +1,20 @@
+# Only what is listed here is published: this folder also holds a calculator ROM, backups and game data.
+/*
+!/.gitignore
+!/README.md
+!/INSTALL.md
+!/images/
+!/install/
+!/doom/
+!/app-installer/
+/doom/data/
+/doom/first-run.png
+bin/
+bin-bench/
+obj/
+obj-bench/
+__pycache__/
+*.log
+*.wad
+*.rom
+*.ce
