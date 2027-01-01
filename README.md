@@ -13,7 +13,7 @@ Shareware Doom (Episode 1) as a flash app for the TI-84 Plus CE. Based on [Doom8
 
 ## Installing
 
-See [INSTALL.md](INSTALL.md). You need about 1.8 MB of free archive, arTIfiCE, and `DOOM1.WAD` from shareware Doom 1.9. The game data is not included.
+See [INSTALL.md](INSTALL.md). You need about 1.8 MB of free archive, arTIfiCE and Python. The game data is not included: a script downloads shareware Doom 1.9 and converts it.
 
 Only tested on a TI-84 Plus CE Python with OS 5.8.0.
 

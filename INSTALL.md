@@ -8,19 +8,23 @@ Back up your calculator first. The installer writes straight to flash and has on
 - [arTIfiCE](https://yvantt.github.io/arTIfiCE/) (not needed on OS 5.4 and older)
 - [TI Connect CE](https://education.ti.com)
 - [Python 3](https://www.python.org/downloads/)
-- `DOOM1.WAD` from shareware Doom 1.9
-- [jWadUtil](https://github.com/FrenkelS/jWadUtil), downloaded as a ZIP and extracted
-- This repository, downloaded the same way
+- The ZIP from the [releases page](https://github.com/Pawserwaffe/doom-ti84-plus-ce/releases), extracted
 
 ## 1. Make the level files
 
-Put `DOOM1.WAD` in the main folder of this repository, open a terminal there and run:
+Open a terminal in the extracted folder and run:
+
+```
+python doom/tools/get_levels.py
+```
+
+This downloads shareware Doom 1.9 (from Debian) and a few pictures from [jWadUtil](https://github.com/FrenkelS/jWadUtil), and creates `DOOMD0.8xv` to `DOOMD23.8xv` in `levels`.
+
+To use files you already have:
 
 ```
 python doom/tools/convert.py DOOM1.WAD "path/to/jWadUtil/src/main/resources" levels
 ```
-
-This creates `DOOMD0.8xv` to `DOOMD23.8xv` in `levels`.
 
 ## 2. Install the app
 
