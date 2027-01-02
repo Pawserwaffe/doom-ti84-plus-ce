@@ -5,7 +5,7 @@ Only tested on a TI-84 Plus CE Python with OS 5.8.0.
 
 YOU NEED
 
-- About 1.8 MB of free archive. Press 2nd, +, 2 and look at ARC FREE.
+- About 1.6 MB of free archive. Press 2nd, +, 2 and look at ARC FREE.
 - arTIfiCE on the calculator: https://yvantt.github.io/arTIfiCE/
   (not needed on OS 5.4 and older)
 - TI Connect CE on the computer: https://education.ti.com
@@ -42,9 +42,9 @@ Don't send the level files yet. The installer needs the space.
 
 3. SEND THE LEVELS
 
-1. Drag in all 24 files from 2-levels: DOOMD0 to DOOMD23.
+1. Drag in all 20 files from 2-levels: DOOMD0 to DOOMD19.
 2. Choose Archive as the destination and send them.
-3. Check that all 24 are in the calculator's file list. Send any
+3. Check that all 20 are in the calculator's file list. Send any
    missing ones again.
 
 
@@ -84,9 +84,11 @@ Calculator is busy
   Go to the home screen and refresh TI Connect CE.
 
 
-REINSTALLING
+REINSTALLING, OR UPDATING FROM VERSION 1.0
 
-1. Delete DOOMCE and the DOOMD files. Keep DOOMSAV, which is your save.
+The level files have changed since version 1.0, so replace those too.
+
+1. Delete DOOMCE and all the DOOMD files. Keep DOOMSAV, which is your save.
 2. If you got BAD ADDRESS last time, a broken DoomIn file is probably
    still in the file list. Archive anything in RAM you want to keep,
    then press 2nd, +, 7, 1, 2 to reset RAM. This erases everything
@@ -96,4 +98,4 @@ REINSTALLING
 
 REMOVING IT
 
-Delete DOOMCE, DOOMD0 to DOOMD23 and DOOMSAV.
+Delete DOOMCE, DOOMD0 to DOOMD19 and DOOMSAV.
