@@ -330,3 +330,14 @@ void EV_LightTurnOn(const line_t __far* line, int16_t bright)
 		sector->lightlevel = tbright;
 	}
 }
+
+//
+// EV_TurnTagLightsOff()
+//
+// Turn the lights of sectors tagged to line down to the minimum neighbor level
+//
+void EV_TurnTagLightsOff(const line_t __far* line)
+{
+	for (int16_t i = -1; (i = P_FindSectorFromLineTag(line,i)) >= 0;)
+		_g_sectors[i].lightlevel = P_FindMinSurroundingLight(&_g_sectors[i], _g_sectors[i].lightlevel);
+}

@@ -224,12 +224,13 @@ static boolean P_GiveArmor(player_t *player, int16_t armortype)
 // P_GiveCard
 //
 
-static void P_GiveCard(player_t *player, card_t card)
+// CE: kind is 1 for a card and 2 for a skull; both open the same doors
+static void P_GiveCard(player_t *player, card_t card, int8_t kind)
 {
   if (player->cards[card])
     return;
   player->bonuscount = BONUSADD;
-  player->cards[card] = 1;
+  player->cards[card] = kind;
 }
 
 //
@@ -338,19 +339,37 @@ void P_TouchSpecialThing(mobj_t __far* special, mobj_t __far* toucher)
     case SPR_BKEY:
       if (!player->cards[it_bluecard])
         player->message = GOTBLUECARD; // Ty 03/22/98 - externalized
-      P_GiveCard (player, it_bluecard);
+      P_GiveCard (player, it_bluecard, 1);
+        break;
+
+    case SPR_BSKU:
+      if (!player->cards[it_bluecard])
+        player->message = GOTBLUESKUL;
+      P_GiveCard (player, it_bluecard, 2);
         break;
 
     case SPR_YKEY:
       if (!player->cards[it_yellowcard])
         player->message = GOTYELWCARD; // Ty 03/22/98 - externalized
-      P_GiveCard (player, it_yellowcard);
+      P_GiveCard (player, it_yellowcard, 1);
+        break;
+
+    case SPR_YSKU:
+      if (!player->cards[it_yellowcard])
+        player->message = GOTYELWSKUL;
+      P_GiveCard (player, it_yellowcard, 2);
         break;
 
     case SPR_RKEY:
       if (!player->cards[it_redcard])
         player->message = GOTREDCARD; // Ty 03/22/98 - externalized
-      P_GiveCard (player, it_redcard);
+      P_GiveCard (player, it_redcard, 1);
+        break;
+
+    case SPR_RSKU:
+      if (!player->cards[it_redcard])
+        player->message = GOTREDSKUL;
+      P_GiveCard (player, it_redcard, 2);
         break;
 
 
@@ -373,6 +392,22 @@ void P_TouchSpecialThing(mobj_t __far* special, mobj_t __far* toucher)
 
 
       // power ups
+    case SPR_PINV:
+      if (!P_GivePower (player, pw_invulnerability))
+        return;
+      player->message = GOTINVUL;
+      sound = sfx_getpow;
+      break;
+
+    case SPR_PSTR:
+      if (!P_GivePower (player, pw_strength))
+        return;
+      player->message = GOTBERSERK;
+      if (player->readyweapon != wp_fist)
+        player->pendingweapon = wp_fist;
+      sound = sfx_getpow;
+      break;
+
     case SPR_PINS:
       if (!P_GivePower (player, pw_invisibility))
         return;
@@ -447,6 +482,18 @@ void P_TouchSpecialThing(mobj_t __far* special, mobj_t __far* toucher)
       player->message = GOTSHELLBOX; // Ty 03/22/98 - externalized
       break;
 
+    case SPR_CELL:
+      if (!P_GiveAmmo (player, am_cell,1))
+        return;
+      player->message = GOTCELL;
+      break;
+
+    case SPR_CELP:
+      if (!P_GiveAmmo (player, am_cell,5))
+        return;
+      player->message = GOTCELLBOX;
+      break;
+
     case SPR_BPAK:
       if (!player->backpack)
         {
@@ -490,6 +537,20 @@ void P_TouchSpecialThing(mobj_t __far* special, mobj_t __far* toucher)
       break;
 
 
+    case SPR_PLAS:
+      if (!P_GiveWeapon (player, wp_plasma, false) )
+        return;
+      player->message = GOTPLASMA;
+      sound = sfx_wpnup;
+      break;
+
+    case SPR_BFUG:
+      if (!P_GiveWeapon (player, wp_bfg, false) )
+        return;
+      player->message = GOTBFG9000;
+      sound = sfx_wpnup;
+      break;
+
     default:
       I_Error ("P_SpecialThing: Unknown gettable thing");
     }
@@ -514,8 +575,9 @@ static void P_KillMobj(mobj_t __far* source, mobj_t __far* target)
   mobjtype_t item;
   mobj_t     __far* mo;
 
-  target->flags &= ~MF_SHOOTABLE;
-  target->flags &= ~MF_NOGRAVITY;
+  target->flags &= ~(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
+  if (target->type != MT_SKULL)
+    target->flags &= ~MF_NOGRAVITY;
   target->flags |= MF_CORPSE|MF_DROPOFF;
   target->height >>= 2;
 
@@ -611,6 +673,9 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
   if (target->health <= 0)
     return;
 
+  if (target->flags & MF_SKULLFLY)
+    target->momx = target->momy = target->momz = 0;
+
   player = P_MobjIsPlayer(target);
   if (player && _g_gameskill == sk_baby)
     damage >>= 1;   // take half damage in trainer mode
@@ -692,7 +757,7 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
       if (player)
         target->target = source;
 
-  if (P_Random () < mobjinfo[target->type].painchance)
+  if (P_Random () < mobjinfo[target->type].painchance && !(target->flags & MF_SKULLFLY))
   {
       justhit = true;
 

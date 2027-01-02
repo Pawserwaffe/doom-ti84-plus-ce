@@ -43,6 +43,7 @@
 
 #include "globdata.h"
 #include "fast.h"
+#include <compression.h>
 #if defined BENCH
 #include <time.h>
 #endif
@@ -72,12 +73,25 @@ void I_ReloadPalette(void)
 }
 
 
+#define STARTBONUSPALS 9 // as in st_pal.c
+#define RADIATIONPAL   13
+
+// The data only has the first palette. The others are that with some red (1-8), yellow (9-12) or green (13) over it.
 static void I_UploadNewPalette(int8_t pal)
 {
-	const uint8_t* palette = (const uint8_t*)W_GetLumpByNum(palettelumpnum) + pal * 256 * 3;
+	const uint8_t* palette = (const uint8_t*)W_GetLumpByNum(palettelumpnum);
 
-	for (int_fast16_t i = 0; i < 256; i++, palette += 3)
-		lcd_Palette[i] = ((palette[0] >> 3) << 10) | ((palette[1] >> 3) << 5) | (palette[2] >> 3);
+	static const uint8_t tints[3][3] = {{255, 0, 0}, {215, 186, 69}, {0, 255, 0}};
+	const uint8_t *tint = tints[pal < STARTBONUSPALS ? 0 : pal < RADIATIONPAL ? 1 : 2];
+	const uint8_t amount = pal == 0 ? 0 : pal < STARTBONUSPALS ? pal * 256 / 9 : pal < RADIATIONPAL ? (pal - STARTBONUSPALS + 1) * 32 : 32; // of 256
+
+	for (int_fast16_t i = 0; i < 256; i++)
+	{
+		uint16_t color = 0;
+		for (uint8_t c = 0; c < 3; c++)
+			color = color << 5 | (uint8_t)((*palette++ * (256 - amount) + tint[c] * amount) >> 8) >> 3;
+		lcd_Palette[i] = color;
+	}
 }
 
 
@@ -99,7 +113,7 @@ void I_InitGraphicsHardwareSpecificCode(void)
 }
 
 
-static boolean drawStatusBar = true;
+static uint8_t statustop = SCREENHEIGHT - ST_HEIGHT, statusbottom = SCREENHEIGHT; // the rows of the status bar that changed
 
 
 // Low detail: the columns of the view are drawn 2 pixels wide with a gap of 2 or 6. F_ShowWide fills the gaps
@@ -215,9 +229,11 @@ static void I_DrawBuffer(void)
 	if (widerows < VIEWWINDOWHEIGHT)
 		F_ShowWide(CE_LCD_PIXELS + (uint24_t)widerows * 3 / 2 * LCD_WIDTH, rows[widerows], (VIEWWINDOWHEIGHT - widerows) / 2, lowdetail == 3);
 
-	if (drawStatusBar)
-		F_StretchRows(CE_LCD_PIXELS + (SCREENHEIGHT - ST_HEIGHT) * 3 / 2 * LCD_WIDTH, rows[SCREENHEIGHT - ST_HEIGHT], ST_HEIGHT / 2);
-	drawStatusBar = true;
+	statustop &= ~1;
+	if (statustop < statusbottom)
+		F_StretchRows(CE_LCD_PIXELS + (uint24_t)statustop * 3 / 2 * LCD_WIDTH, rows[statustop], (statusbottom - statustop + 1) / 2);
+	statustop    = SCREENHEIGHT - ST_HEIGHT;
+	statusbottom = SCREENHEIGHT;
 }
 
 
@@ -680,12 +696,59 @@ void V_DrawRaw(int16_t num, uint16_t offset)
 }
 
 
-void ST_Drawer(void)
+void V_DrawPacked(int16_t num)
 {
-	if (ST_NeedUpdate())
-		ST_doRefresh();
-	else
-		drawStatusBar = false;
+	I_WidenRows(VIEWWINDOWHEIGHT);
+	zx0_Decompress(_s_screen, W_GetLumpByNum(num));
+}
+
+
+// The first x columns of the screen show the end of picture 'left', the others the start of 'right'.
+void V_DrawPackedPair(int16_t left, int16_t right, uint8_t x)
+{
+	static uint8_t *pictures[2]; // kept until the next level
+
+	if (pictures[0] == NULL)
+	{
+		pictures[0] = Z_MallocLevel(SCREENWIDTH * SCREENHEIGHT, (void **)&pictures[0]);
+		pictures[1] = Z_MallocLevel(SCREENWIDTH * SCREENHEIGHT, (void **)&pictures[1]);
+		zx0_Decompress(pictures[0], W_GetLumpByNum(left));
+		zx0_Decompress(pictures[1], W_GetLumpByNum(right));
+	}
+
+	I_WidenRows(VIEWWINDOWHEIGHT);
+	for (uint24_t row = 0; row < SCREENWIDTH * SCREENHEIGHT; row += SCREENWIDTH)
+	{
+		if (x)
+			memcpy(_s_screen + row, pictures[0] + row + SCREENWIDTH - x, x);
+		if (x < SCREENWIDTH)
+			memcpy(_s_screen + row + x, pictures[1] + row, SCREENWIDTH - x);
+	}
+}
+
+
+// Puts the background of a part of the status bar back, before something else is drawn there.
+void V_RestoreStatusBar(int16_t num, uint8_t x, uint8_t y, uint8_t width, uint8_t height)
+{
+	if (statustop > y)
+		statustop = y;
+	if (statusbottom < y + height)
+		statusbottom = y + height;
+
+	const uint8_t *from = (const uint8_t *)W_GetLumpByNum(num) + (y - (SCREENHEIGHT - ST_HEIGHT)) * SCREENWIDTH + x;
+	for (uint8_t *to = rows[y] + x; height; height--, to += SCREENWIDTH, from += SCREENWIDTH)
+		memcpy(to, from, width);
+}
+
+
+void ST_Drawer(boolean all)
+{
+	if (!all)
+	{
+		statustop    = SCREENHEIGHT;
+		statusbottom = 0;
+	}
+	ST_doRefresh(all);
 }
 
 
@@ -703,12 +766,12 @@ void V_DrawPatchNotScaled(int16_t x, int16_t y, const patch_t __far* patch)
 
 	for (int16_t col = 0; col < width; col++, desttop++)
 	{
-		const column_t __far* column = (const column_t __far*)((const byte __far*)patch + (uint16_t)patch->columnofs[col]);
+		const column_t __far* column = PATCH_COLUMN(patch, col);
 
 		// step through the posts in a column
 		while (column->topdelta != 0xff)
 		{
-			const byte __far* source = (const byte __far*)column + 3;
+			const byte __far* source = POST_PIXELS(column);
 			byte __far* dest = desttop + (column->topdelta * SCREENWIDTH);
 
 			uint16_t count = column->length;
@@ -759,7 +822,7 @@ void V_DrawPatchNotScaled(int16_t x, int16_t y, const patch_t __far* patch)
 				}
 			}
 
-			column = (const column_t __far*)((const byte __far*)column + column->length + 4);
+			column = NEXT_POST(column);
 		}
 	}
 }
@@ -790,7 +853,7 @@ void V_DrawPatchScaled(int16_t x, int16_t y, const patch_t __far* patch)
 		else if (dc_x >= SCREENWIDTH)
 			break;
 
-		const column_t __far* column = (const column_t __far*)((const byte __far*)patch + (uint16_t)patch->columnofs[col >> 8]);
+		const column_t __far* column = PATCH_COLUMN(patch, col >> 8);
 
 		// step through the posts in a column
 		while (column->topdelta != 0xff)
@@ -806,7 +869,7 @@ void V_DrawPatchScaled(int16_t x, int16_t y, const patch_t __far* patch)
 
 			int16_t frac = 0;
 
-			const byte __far* source = (const byte __far*)column + 3;
+			const byte __far* source = POST_PIXELS(column);
 
 			int16_t count = dc_yh - dc_yl;
 			while (count--)
@@ -816,7 +879,7 @@ void V_DrawPatchScaled(int16_t x, int16_t y, const patch_t __far* patch)
 				frac += DYI;
 			}
 
-			column = (const column_t __far*)((const byte __far*)column + column->length + 4);
+			column = NEXT_POST(column);
 		}
 	}
 }

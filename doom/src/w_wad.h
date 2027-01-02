@@ -40,6 +40,8 @@
 #include "doomtype.h"
 
 
+extern int8_t _g_gameepisode; // of the levels in the files
+
 void W_Init(void);
 void W_Shutdown(void);
 

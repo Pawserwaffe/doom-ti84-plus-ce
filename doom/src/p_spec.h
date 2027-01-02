@@ -86,12 +86,15 @@ typedef enum
   up,
   down,
   waiting,
+  in_stasis,
 } plat_e;
 
 typedef enum
 {
   downWaitUpStay,
   raiseToNearestAndChange,
+  raiseAndChange,
+  perpetualRaise,
 } plattype_e;
 
 // p_doors
@@ -101,6 +104,7 @@ typedef enum
   normal,
   close30ThenOpen,
   dopen,
+  dclose,
 } vldoor_e;
 
 
@@ -126,7 +130,27 @@ typedef enum
   donutRaise,
 
   buildStair,
+
+  // raise floor by the shortest lower texture around it
+  raiseToTexture,
+
+  // lower floor to lowest surrounding floor and change floorpic
+  lowerAndChange,
+
+  raiseFloor24,
+  raiseFloor24AndChange,
+  raiseFloorCrush,
 } floor_e;
+
+// p_ceilng
+
+typedef enum
+{
+  crushAndRaise,
+  fastCrushAndRaise,
+  lowerAndCrush,
+  raiseToHighest,
+} ceiling_e;
 
 
 //////////////////////////////////////////////////////////////////
@@ -182,6 +206,7 @@ typedef struct
   int16_t wait;
   int16_t count;
   plat_e status;
+  plat_e oldstatus;
   int16_t tag;
   plattype_e type;
 
@@ -228,6 +253,8 @@ fixed_t P_FindNextHighestFloor(sector_t __far* sec);
 
 fixed_t P_FindLowestCeilingSurrounding(sector_t __far* sec);
 
+fixed_t P_FindHighestCeilingSurrounding(sector_t __far* sec);
+
 int16_t P_FindSectorFromLineTag(const line_t __far* line, int16_t start);
 
 sector_t __far* getNextSector(const line_t __far* line, sector_t __far* sec);
@@ -252,8 +279,10 @@ void T_VerticalDoor(vldoor_t __far* door);
 
 // p_floor
 
-result_e T_MovePlaneFloor  (sector_t __far* sector, fixed_t speed, fixed_t dest, int8_t direction);
-result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest, int8_t direction);
+extern const sector_t __far* noisesector; // CE: where the last shot was heard from, NULL if that may have changed
+
+result_e T_MovePlaneFloor  (sector_t __far* sector, fixed_t speed, fixed_t dest, boolean crush, int8_t direction);
+result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest, boolean crush, int8_t direction);
 
 
 ////////////////////////////////////////////////////////////////
@@ -273,6 +302,10 @@ boolean EV_BuildStairs(const line_t __far* line);
 
 boolean EV_DoFloor(const line_t __far* line, floor_e floortype);
 
+boolean EV_DoCeiling(const line_t __far* line, ceiling_e type);
+
+void EV_CeilingCrushStop(const line_t __far* line);
+
 // p_doors
 
 boolean EV_DoDoor(const line_t __far* line, vldoor_e type);
@@ -281,6 +314,8 @@ boolean EV_DoDoor(const line_t __far* line, vldoor_e type);
 
 void EV_LightTurnOn(const line_t __far* line, int16_t bright);
 
+void EV_TurnTagLightsOff(const line_t __far* line);
+
 // p_floor
 
 boolean EV_DoDonut(const line_t __far* line);
@@ -288,6 +323,8 @@ boolean EV_DoDonut(const line_t __far* line);
 // p_plats
 
 boolean EV_DoPlat(const line_t __far* line, plattype_e type);
+
+void EV_StopPlat(const line_t __far* line);
 
 
 ////////////////////////////////////////////////////////////////

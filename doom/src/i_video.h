@@ -68,8 +68,11 @@ void V_ShutdownDrawLine(void);
 void V_DrawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint8_t color);
 void V_DrawBackground(int16_t backgroundnum);
 void V_DrawRaw(int16_t num, uint16_t offset);
+void V_DrawPacked(int16_t num); // the whole screen, packed with zx0
+void V_DrawPackedPair(int16_t left, int16_t right, uint8_t x);
 
-void ST_Drawer(void);
+void ST_Drawer(boolean all);
+void V_RestoreStatusBar(int16_t num, uint8_t x, uint8_t y, uint8_t width, uint8_t height);
 
 void V_DrawPatchNotScaled(int16_t x, int16_t y, const patch_t __far* patch);
 void V_DrawPatchScaled(   int16_t x, int16_t y, const patch_t __far* patch);

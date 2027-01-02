@@ -1,4 +1,4 @@
-"""Download shareware Doom 1.9 and the extra pictures, and make the 24 level files in the folder "levels".
+"""Download shareware Doom 1.9 and the extra pictures, and make the 20 level files in the folder "levels".
 
 Usage: python get_levels.py
 """

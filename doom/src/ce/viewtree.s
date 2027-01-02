@@ -393,10 +393,16 @@ add_line:
 	mlt	hl
 	ld	de, (__g_sectors)
 	add	hl, de
+	bit	7, (ix + SEG_LINENUM + 1)	; bit 8 of the sector number
+	jr	z, 1f
+	ld	de, 256 * 52
+	add	hl, de
 1:	ld	(_backsector), hl
 	ld	hl, 0
 	ld	l, (ix + SEG_LINENUM)
-	ld	h, (ix + SEG_LINENUM + 1)
+	ld	a, (ix + SEG_LINENUM + 1)
+	and	a, 0x3f
+	ld	h, a
 	add	hl, hl
 	add	hl, hl
 	push	hl

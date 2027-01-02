@@ -314,7 +314,7 @@ static void M_LoadGame(int16_t choice)
 
 	if (G_SavedMap())
 	{
-		sprintf(question, LOADSAVED, G_SavedMap());
+		sprintf(question, LOADSAVED, _g_gameepisode, G_SavedMap());
 		M_StartMessage(question, M_LoadResponse);
 	}
 	else

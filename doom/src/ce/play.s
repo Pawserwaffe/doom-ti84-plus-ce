@@ -5,6 +5,7 @@
 	.section .bss._play_work, "aw", @nobits
 near:	.space	12			; rounded _g_tmbbox: top, bottom, left, right
 
+	.equ	MOBJ_FLAGS, 87
 	.equ	THINKER_NEXT, 3
 	.equ	THINKER_FUNCTION, 6
 	.equ	MOBJ_Z, 17
@@ -73,6 +74,8 @@ mobj:
 	ld	a, (__g_respawnmonsters)
 	or	a, a
 	jr	nz, run_mobj
+	bit	0, (iy + MOBJ_FLAGS + 3)	; MF_SKULLFLY?
+	jr	nz, run_mobj
 count_tic:
 	ld	a, (iy + MOBJ_TICS)
 	and	a, (iy + MOBJ_TICS + 1)
@@ -118,7 +121,6 @@ jump:
 	.equ	MOBJ_Y, 13
 	.equ	MOBJ_BNEXT, 36
 	.equ	MOBJ_RADIUS, 57
-	.equ	MOBJ_FLAGS, 87
 	.equ	TOUCHABLE, 7			; MF_SPECIAL | MF_SOLID | MF_SHOOTABLE
 	.equ	MAX_CROSSED, 16
 	.section .bss._box_work, "aw", @nobits

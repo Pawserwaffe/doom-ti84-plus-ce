@@ -111,8 +111,8 @@ static uint16_t PUREFUNC P_InterceptVector2(const divline_t *v2, const divline_t
 
 boolean P_SightGap(const line_t __far* line, const seg_t __far* seg)
 {
-    const sector_t __far* front = &_g_sectors[seg->frontsectornum];
-    const sector_t __far* back  = &_g_sectors[seg->backsectornum];
+    const sector_t __far* front = &_g_sectors[SEG_FRONTSECTOR(seg)];
+    const sector_t __far* back  = &_g_sectors[SEG_BACKSECTOR(seg)];
     divline_t divl;
 
     divl.x = (fixed_t)line->v1.x<<FRACBITS;
@@ -184,14 +184,17 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
   prevlat2 = linearAddress(t2);
 
   // CE: a leaf is in the sector of its first line; this needs no division
-  int16_t pnum = _g_segs[t1->subsector->firstline].frontsectornum * _g_numsectors + _g_segs[t2->subsector->firstline].frontsectornum;
+  int s1 = SEG_FRONTSECTOR(&_g_segs[t1->subsector->firstline]);
+  int s2 = SEG_FRONTSECTOR(&_g_segs[t2->subsector->firstline]);
 
   // First check for trivial rejection.
   // Determine subsector entries in REJECT table.
   //
   // Check in REJECT table.
+  // CE: it starts with the number of the row of each sector, because many are the same
 
-  if (_g_rejectmatrix[pnum>>3] & (1 << (pnum&7)))   // can't possibly be connected
+  const byte __far* row = _g_rejectmatrix + _g_numsectors + _g_rejectmatrix[s1] * ((_g_numsectors + 7) >> 3);
+  if (row[s2>>3] & (1 << (s2&7)))   // can't possibly be connected
   {
     prevr = false;
     return prevr;
@@ -220,7 +223,7 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
   // the head node is the last node output
   // CE: What blocked it the last time mostly still does.
   const seg_t __far* seg = t1->sightseg;
-  if (seg && !F_SightLine(&_g_lines[seg->linenum], seg))
+  if (seg && !F_SightLine(SEG_LINE(seg), seg))
     prevr = false;
   else
   {

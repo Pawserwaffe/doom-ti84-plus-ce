@@ -111,8 +111,14 @@ boolean P_CheckMissileRange(mobj_t __far* actor)
 
   dist >>= FRACBITS;
 
+  if (actor->type == MT_CYBORG || actor->type == MT_SPIDER || actor->type == MT_SKULL)
+    dist >>= 1;
+
   if (dist > 200)
     dist = 200;
+
+  if (actor->type == MT_CYBORG && dist > 160)
+    dist = 160;
 
   if (P_Random() < dist)
     return false;
@@ -347,6 +353,17 @@ void A_SPosAttack(mobj_t __far* actor)
 }
 
 
+void A_SpidRefire(mobj_t __far* actor)
+{
+  // keep firing unless target got out of sight
+  A_FaceTarget(actor);
+  if (P_Random() < 10)
+    return;
+  if (!actor->target || actor->target->health <= 0 || !P_CheckSight(actor, actor->target))
+    P_SetMobjState(actor, mobjinfo[actor->type].seestate);
+}
+
+
 //
 // A_TroopAttack
 //
@@ -404,6 +421,46 @@ void A_BruisAttack(mobj_t __far* actor)
   P_SpawnMissile(actor, actor->target, MT_BRUISERSHOT);  // launch a missile
 }
 
+void A_HeadAttack(mobj_t __far* actor)
+{
+  if (!actor->target)
+    return;
+  A_FaceTarget(actor);
+  if (P_CheckMeleeRange(actor))
+    {
+      int16_t damage = (P_Random()%6+1)*10;
+      P_DamageMobj(actor->target, actor, actor, damage);
+      return;
+    }
+  P_SpawnMissile(actor, actor->target, MT_HEADSHOT);  // launch a missile
+}
+
+//
+// A_SkullAttack
+// Fly at the player like a missile.
+//
+
+#define SKULLSPEED (20*FRACUNIT)
+
+void A_SkullAttack(mobj_t __far* actor)
+{
+  mobj_t __far* dest = actor->target;
+  angle_t an;
+  fixed_t dist;
+
+  if (!dest)
+    return;
+  actor->flags |= MF_SKULLFLY;
+  A_FaceTarget(actor);
+  an = actor->angle >> ANGLETOFINESHIFT;
+  actor->momx = FixedMulAngle(SKULLSPEED, finecosine(an));
+  actor->momy = FixedMulAngle(SKULLSPEED, finesine(an));
+  dist = P_AproxDistance(dest->x - actor->x, dest->y - actor->y) / SKULLSPEED;
+  if (dist < 1)
+    dist = 1;
+  actor->momz = (dest->z + (dest->height>>1) - actor->z) / dist;
+}
+
 
 void A_Scream(mobj_t __far* actor)
 {
@@ -459,6 +516,31 @@ void A_Explode(mobj_t __far* thingy)
 }
 
 //
+// A_BFGSpray
+// Spawn a BFG explosion on every monster in view
+//
+void A_BFGSpray(mobj_t __far* mo)
+{
+  for (int16_t i = 0; i < 40; i++)  // offset angles from its attack angle
+    {
+      angle_t an = mo->angle - ANG90/2 + ANG90/40*i;
+
+      // mo->target is the originator (player) of the missile
+      P_AimLineAttack(mo->target, an, 16*64*FRACUNIT);
+      if (!_g_linetarget)
+        continue;
+
+      P_SpawnMobj(_g_linetarget->x, _g_linetarget->y, _g_linetarget->z + (_g_linetarget->height>>2), MT_EXTRABFG);
+
+      int16_t damage = 0;
+      for (int16_t j = 0; j < 15; j++)
+        damage += (P_Random()&7) + 1;
+
+      P_DamageMobj(_g_linetarget, mo->target, mo->target, damage);
+    }
+}
+
+//
 // A_BossDeath
 // Possibly trigger special effects
 // if on first boss level
@@ -472,7 +554,7 @@ void A_BossDeath(mobj_t __far* mo)
     if (_g_gamemap != 8)
         return;
 
-    if (mo->type != MT_BRUISER)
+    if (mo->type != (_g_gameepisode == 1 ? MT_BRUISER : _g_gameepisode == 2 ? MT_CYBORG : MT_SPIDER))
         return;
 
     if (_g_player.health <= 0)
@@ -489,6 +571,11 @@ void A_BossDeath(mobj_t __far* mo)
         }
 
     // victory!
+    if (_g_gameepisode != 1)
+    {
+        G_ExitLevel();
+        return;
+    }
     junk.tag = 666;
     EV_DoFloor(&junk, lowerFloorToLowest);
 }

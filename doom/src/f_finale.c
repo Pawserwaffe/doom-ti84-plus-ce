@@ -131,7 +131,7 @@ void F_Ticker(void)
     {
         int32_t speed = Get_TextSpeed();
         /* killough 2/28/98: changed to allow acceleration */
-        if (finalecount > strlen(E1TEXT)*speed/100 +
+        if (finalecount > strlen(ENDTEXT)*speed/100 +
                 (midstage ? NEWTEXTWAIT : TEXTWAIT) ||
                 (midstage && _g_acceleratestage))
         {
@@ -142,6 +142,30 @@ void F_Ticker(void)
             wipegamestate = -1;         // force a wipe
         }
     }
+}
+
+
+//
+// F_BunnyScroll
+// The end of Episode 3: scroll from one picture to the other, then shoot THE END.
+//
+static void F_BunnyScroll(void)
+{
+	static int16_t pfub2num;
+	if (!pfub2num)
+		pfub2num = W_GetNumForName("PFUB2");
+
+	int32_t x = (finalecount - 230) * 3 / 8; // 320 pixels in 640 steps, on a screen of 240
+	x = x < 0 ? 0 : x > SCREENWIDTH ? SCREENWIDTH : x;
+	V_DrawPackedPair(pfub2num, help2num, x);
+
+	if (finalecount >= 1130)
+	{
+		int32_t stage = (finalecount - 1180) / 5;
+		char name[9];
+		sprintf(name, "END%d", (int)(stage < 0 ? 0 : stage > 6 ? 6 : stage));
+		V_DrawNamePatchScaled((320 - 13 * 8) / 2, (200 - 8 * 8) / 2, name);
+	}
 }
 
 
@@ -164,6 +188,8 @@ void F_Drawer (void)
 
 		F_TextWrite(count);
 	}
+	else if (_g_gameepisode == 3)
+		F_BunnyScroll();
 	else
 		V_DrawRawFullScreen(help2num);
 }

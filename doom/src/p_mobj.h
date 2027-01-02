@@ -138,6 +138,9 @@
 // Will take at least one step before attacking.
 #define MF_JUSTATTACKED 0x00000080UL
 
+// On level spawning (initial position),
+//  hang from ceiling instead of stand on floor.
+#define MF_SPAWNCEILING 0x00000100UL
 // Don't apply gravity (every tic),
 //  that is, object will float, keeping current height
 //  or changing it actively.
@@ -150,6 +153,8 @@
 #define MF_PICKUP       0x00000800UL
 // Player cheat. ???
 #define MF_NOCLIP       0x00001000UL
+// Allow moves to any height, no gravity. For active floaters, e.g. cacodemons.
+#define MF_FLOAT        0x00004000UL
 
 // Don't hit same species, explode on block.
 // Player missiles as well as fireballs of various kinds.
@@ -166,6 +171,8 @@
 // Don't stop moving halfway off a step,
 //  that is, have dead bodies slide down all the way.
 #define MF_CORPSE       0x00100000UL
+// Floating to a height for a move, don't auto float to target's height.
+#define MF_INFLOAT      0x00200000UL
 
 // On kill, count this enemy object
 //  towards intermission kill total.
@@ -175,6 +182,9 @@
 // On picking up, count this item object
 //  towards intermission item total.
 #define MF_COUNTITEM    0x00800000UL
+
+// Special handling: skull in flight.
+#define MF_SKULLFLY     0x01000000UL // ce/play.s looks at this bit
 
 #define MF_POOLED       0x10000000UL
 
@@ -286,6 +296,8 @@ typedef struct mobj_s
 
 #define VIEWHEIGHT      (41*FRACUNIT)
 
+#define FLOATSPEED      (FRACUNIT*4)
+
 
 #define ONFLOORZ        INT32_MIN
 #define ONCEILINGZ      INT32_MAX
@@ -300,7 +312,7 @@ void    P_MobjThinker(mobj_t __far* mobj);
 void    P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z);
 void    P_SpawnBlood(fixed_t x, fixed_t y, fixed_t z, int16_t damage);
 mobj_t __far* P_SpawnMissile(mobj_t __far* source, mobj_t __far* dest, mobjtype_t type);
-void    P_SpawnPlayerMissile(mobj_t __far* source);
+void    P_SpawnPlayerMissile(mobj_t __far* source, mobjtype_t type);
 void    P_SpawnMapThing (const mapthing_t __far* mthing);
 
 struct player_s* P_MobjIsPlayer(const mobj_t __far* mobj);

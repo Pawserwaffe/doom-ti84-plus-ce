@@ -476,16 +476,17 @@ draw_tier:				; draws a pixels of tier iy from row d, keeps bc
 	ld	a, d
 	and	a, (iy + WIDTHMASK + 1)
 	ld	d, a
-	ex	de, hl			; de = patch + 3
-	add	hl, hl
-	add	hl, hl
+	srl	d			; columnofs[column / 4]
+	rr	e
+	res	0, e
+	ld	hl, (iy + PATCH)	; patch + 2
 	add	hl, de
+	ld	de, 6
+	add	hl, de
+	ld	e, (hl)
 	inc	hl
-	inc	hl
-	inc	hl
-	inc	hl
-	inc	hl
-	ld	hl, (hl)		; columnofs[], always below 65536
+	ld	d, (hl)
+	ld	hl, (iy + PATCH)
 	add	hl, de
 	jp	new_source
 not_simple:
@@ -513,8 +514,9 @@ not_simple:
 	jr	c, 1f
 	jr	z, 1f
 	ex	de, hl
-	add	hl, hl
-	add	hl, hl
+	srl	h			; columnofs[column / 4]
+	rr	l
+	res	0, l
 	ld	de, (_lastpatch + 7)
 	add	hl, de
 	ld	bc, 8				; columnofs
@@ -524,7 +526,6 @@ not_simple:
 	ld	b, (hl)
 	ex	de, hl
 	add	hl, bc
-	inc	hl
 	inc	hl
 	inc	hl
 	pop	bc
@@ -636,3 +637,76 @@ _flat_drawer:
 	.section .text._R_WallLoop, "ax", @progbits
 repeats:
 	draw_with _R_DrawColumnParts
+
+
+	.section .bss._unpack_colors, "aw", @nobits
+	.balign	256
+unpack_colors:	.space	16
+
+	.section .text._F_Unpack, "ax", @progbits
+; void F_Unpack(uint8_t *dest, const uint8_t *src, const uint8_t *colors, uint8_t skip, uint8_t count)
+; Writes count (1-128) pixels from src, which has 2 in each byte, after the first skip ones.
+	.global	_F_Unpack
+_F_Unpack:
+	ld	iy, 0
+	add	iy, sp
+	ld	hl, (iy + 9)
+	ld	de, unpack_colors
+	ld	bc, 16
+	ldir
+	ld	hl, (iy + 6)
+	ld	a, (iy + 12)
+	ld	c, a				; bc was 0
+	srl	c
+	add	hl, bc
+	ld	de, (iy + 3)
+	ld	bc, unpack_colors
+	rra
+	ld	a, (iy + 15)
+	jr	nc, 1f
+	push	af				; starts with the second one of a byte
+	ld	a, (hl)
+	inc	hl
+	and	a, 15
+	ld	c, a
+	ld	a, (bc)
+	ld	(de), a
+	inc	de
+	pop	af
+	dec	a
+	ret	z
+1:	srl	a
+	push	af				; carry: one more at the end
+	jr	z, 3f
+	ld	iyl, a
+2:	ld	a, (hl)
+	rrca
+	rrca
+	rrca
+	rrca
+	and	a, 15
+	ld	c, a
+	ld	a, (bc)
+	ld	(de), a
+	inc	de
+	ld	a, (hl)
+	inc	hl
+	and	a, 15
+	ld	c, a
+	ld	a, (bc)
+	ld	(de), a
+	inc	de
+	dec	iyl
+	jr	nz, 2b
+3:	pop	af
+	ret	nc
+	ld	a, (hl)
+	rrca
+	rrca
+	rrca
+	rrca
+	and	a, 15
+	ld	c, a
+	ld	a, (bc)
+	ld	(de), a
+	ret

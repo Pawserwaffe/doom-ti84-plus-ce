@@ -85,5 +85,9 @@ void A_TroopAttack();
 void A_SargAttack();
 void A_BruisAttack();
 void A_CyberAttack();
+void A_HeadAttack();
+void A_SkullAttack();
+void A_SpidRefire();
+void A_BFGSpray();
 
 #endif // __P_ENEMY__

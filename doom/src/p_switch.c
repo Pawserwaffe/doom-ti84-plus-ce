@@ -46,7 +46,7 @@
 #include "globdata.h"
 
 
-#define MAXSWITCHES		19
+#define MAXSWITCHES		29
 
 static int16_t switchlist[(MAXSWITCHES + 1) * 2];
 static int16_t   numswitches;
@@ -85,7 +85,19 @@ static const switchlist_t alphSwitchList[MAXSWITCHES] =
     {"SW1STON1", "SW2STON1"},
     {"SW1STON2", "SW2STON2"},
     {"SW1STONE", "SW2STONE"},
-    {"SW1STRTN", "SW2STRTN"}
+    {"SW1STRTN", "SW2STRTN"},
+
+    // Doom episode 2 switches
+    {"SW1BLUE",  "SW2BLUE" },
+    {"SW1CMT",   "SW2CMT"  },
+    {"SW1GARG",  "SW2GARG" },
+    {"SW1GSTON", "SW2GSTON"},
+    {"SW1HOT",   "SW2HOT"  },
+    {"SW1LION",  "SW2LION" },
+    {"SW1SATYR", "SW2SATYR"},
+    {"SW1SKIN",  "SW2SKIN" },
+    {"SW1VINE",  "SW2VINE" },
+    {"SW1WOOD",  "SW2WOOD" }
 };
 
 
@@ -99,8 +111,11 @@ void P_InitSwitchList(void)
 
     for (int16_t i = 0; i < MAXSWITCHES; i++)
     {
-        switchlist[index++] = R_CheckTextureNumForName(alphSwitchList[i].name1);
-        switchlist[index++] = R_CheckTextureNumForName(alphSwitchList[i].name2);
+        switchlist[index] = R_CheckTextureNumForName(alphSwitchList[i].name1);
+        if (switchlist[index] < 0)
+            continue; // not in this episode
+        switchlist[index + 1] = R_CheckTextureNumForName(alphSwitchList[i].name2);
+        index += 2;
     }
 
     numswitches = index/2;
@@ -461,6 +476,30 @@ boolean P_UseSpecialLine(mobj_t __far* thing, line_t __far* line)
       G_ExitLevel ();
       break;
 
+    case 14:
+      // Raise Floor 32 and change texture
+      if (EV_DoPlat(line,raiseAndChange))
+        P_ChangeSwitchTexture(line,false);
+      break;
+
+    case 21:
+      // PlatDownWaitUpStay
+      if (EV_DoPlat(line,downWaitUpStay))
+        P_ChangeSwitchTexture(line,false);
+      break;
+
+    case 29:
+      // Raise Door
+      if (EV_DoDoor(line,normal))
+        P_ChangeSwitchTexture(line,false);
+      break;
+
+    case 102:
+      // Lower Floor to Surrounding floor height
+      if (EV_DoFloor(line,lowerFloor))
+        P_ChangeSwitchTexture(line,false);
+      break;
+
     case 18:
       // Raise Floor to next highest floor
       if (EV_DoFloor(line, raiseFloorToNearest))
@@ -501,6 +540,18 @@ boolean P_UseSpecialLine(mobj_t __far* thing, line_t __far* line)
 
 
     // Buttons (retriggerable switches)
+    case 42:
+      // Close Door
+      if (EV_DoDoor(line,dclose))
+        P_ChangeSwitchTexture(line,true);
+      break;
+
+    case 61:
+      // Open Door
+      if (EV_DoDoor(line,dopen))
+        P_ChangeSwitchTexture(line,true);
+      break;
+
     case 62:
       // PlatDownWaitUpStay
       if (EV_DoPlat(line,downWaitUpStay))

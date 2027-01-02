@@ -69,7 +69,15 @@ const char * const sprnames[NUMSPRITES] = {
   "ROCK","BROK","SHEL","SBOX","BPAK","MGUN","CSAW",
   "LAUN","SHOT","COLU","POL5",
   "CAND","CBRA","ELEC",
-  "TRED"
+  "TRED",
+  // Episode 2
+  "SKUL","HEAD","BAL2","CYBR","PLSG","PLSF","PLSS","PLSE","BSKU",
+  "RSKU","YSKU","PINV","PSTR","CELL","CELP","PLAS","GOR1","GOR2",
+  "GOR3","GOR4","GOR5","POL2","POL3","POL4","COL1","COL2","COL3",
+  "COL4","COL5","COL6","CEYE","TGRN","SMBT","SMGT","SMRT",
+  // Episode 3
+  "SPID","BFGG","BFGF","BFS1","BFE1","BFE2","BFUG","POL1","POL6",
+  "SMIT","TRE1","TRE2","TBLU","FSKU"
 };
 
 // ********************************************************************
@@ -405,7 +413,206 @@ const state_t states[NUMSTATES] = {
   {SPR_TRED,32768,4,NULL,S_REDTORCH2},  // S_REDTORCH
   {SPR_TRED,32769,4,NULL,S_REDTORCH3},  // S_REDTORCH2
   {SPR_TRED,32770,4,NULL,S_REDTORCH4},  // S_REDTORCH3
-  {SPR_TRED,32771,4,NULL,S_REDTORCH} // S_REDTORCH4
+  {SPR_TRED,32771,4,NULL,S_REDTORCH}, // S_REDTORCH4
+
+  // Episode 2
+  {SPR_SKUL,32768,10,A_Look,S_SKULL_STND2}, // S_SKULL_STND
+  {SPR_SKUL,32769,10,A_Look,S_SKULL_STND}, // S_SKULL_STND2
+  {SPR_SKUL,32768,6,A_Chase,S_SKULL_RUN2}, // S_SKULL_RUN1
+  {SPR_SKUL,32769,6,A_Chase,S_SKULL_RUN1}, // S_SKULL_RUN2
+  {SPR_SKUL,32770,10,A_FaceTarget,S_SKULL_ATK2}, // S_SKULL_ATK1
+  {SPR_SKUL,32771,4,A_SkullAttack,S_SKULL_ATK3}, // S_SKULL_ATK2
+  {SPR_SKUL,32770,4,NULL,S_SKULL_ATK4}, // S_SKULL_ATK3
+  {SPR_SKUL,32771,4,NULL,S_SKULL_ATK3}, // S_SKULL_ATK4
+  {SPR_SKUL,32772,3,NULL,S_SKULL_PAIN2}, // S_SKULL_PAIN
+  {SPR_SKUL,32772,3,A_Pain,S_SKULL_RUN1}, // S_SKULL_PAIN2
+  {SPR_SKUL,32773,6,NULL,S_SKULL_DIE2}, // S_SKULL_DIE1
+  {SPR_SKUL,32774,6,A_Scream,S_SKULL_DIE3}, // S_SKULL_DIE2
+  {SPR_SKUL,32775,6,NULL,S_SKULL_DIE4}, // S_SKULL_DIE3
+  {SPR_SKUL,32776,6,A_Fall,S_SKULL_DIE5}, // S_SKULL_DIE4
+  {SPR_SKUL,9,6,NULL,S_SKULL_DIE6}, // S_SKULL_DIE5
+  {SPR_SKUL,10,6,NULL,S_NULL}, // S_SKULL_DIE6
+  {SPR_HEAD,0,10,A_Look,S_HEAD_STND}, // S_HEAD_STND
+  {SPR_HEAD,0,3,A_Chase,S_HEAD_RUN1}, // S_HEAD_RUN1
+  {SPR_HEAD,1,5,A_FaceTarget,S_HEAD_ATK2}, // S_HEAD_ATK1
+  {SPR_HEAD,2,5,A_FaceTarget,S_HEAD_ATK3}, // S_HEAD_ATK2
+  {SPR_HEAD,32771,5,A_HeadAttack,S_HEAD_RUN1}, // S_HEAD_ATK3
+  {SPR_HEAD,4,3,NULL,S_HEAD_PAIN2}, // S_HEAD_PAIN
+  {SPR_HEAD,4,3,A_Pain,S_HEAD_PAIN3}, // S_HEAD_PAIN2
+  {SPR_HEAD,5,6,NULL,S_HEAD_RUN1}, // S_HEAD_PAIN3
+  {SPR_HEAD,6,8,NULL,S_HEAD_DIE2}, // S_HEAD_DIE1
+  {SPR_HEAD,7,8,A_Scream,S_HEAD_DIE3}, // S_HEAD_DIE2
+  {SPR_HEAD,8,8,NULL,S_HEAD_DIE4}, // S_HEAD_DIE3
+  {SPR_HEAD,9,8,NULL,S_HEAD_DIE5}, // S_HEAD_DIE4
+  {SPR_HEAD,10,8,A_Fall,S_HEAD_DIE6}, // S_HEAD_DIE5
+  {SPR_HEAD,11,-1,NULL,S_NULL}, // S_HEAD_DIE6
+  {SPR_BAL2,32768,4,NULL,S_RBALL2}, // S_RBALL1
+  {SPR_BAL2,32769,4,NULL,S_RBALL1}, // S_RBALL2
+  {SPR_BAL2,32770,6,NULL,S_RBALLX2}, // S_RBALLX1
+  {SPR_BAL2,32771,6,NULL,S_RBALLX3}, // S_RBALLX2
+  {SPR_BAL2,32772,6,NULL,S_NULL}, // S_RBALLX3
+  {SPR_CYBR,0,10,A_Look,S_CYBER_STND2}, // S_CYBER_STND
+  {SPR_CYBR,1,10,A_Look,S_CYBER_STND}, // S_CYBER_STND2
+  {SPR_CYBR,0,3,A_Chase,S_CYBER_RUN2}, // S_CYBER_RUN1
+  {SPR_CYBR,0,3,A_Chase,S_CYBER_RUN3}, // S_CYBER_RUN2
+  {SPR_CYBR,1,3,A_Chase,S_CYBER_RUN4}, // S_CYBER_RUN3
+  {SPR_CYBR,1,3,A_Chase,S_CYBER_RUN5}, // S_CYBER_RUN4
+  {SPR_CYBR,2,3,A_Chase,S_CYBER_RUN6}, // S_CYBER_RUN5
+  {SPR_CYBR,2,3,A_Chase,S_CYBER_RUN7}, // S_CYBER_RUN6
+  {SPR_CYBR,3,3,A_Chase,S_CYBER_RUN8}, // S_CYBER_RUN7
+  {SPR_CYBR,3,3,A_Chase,S_CYBER_RUN1}, // S_CYBER_RUN8
+  {SPR_CYBR,4,6,A_FaceTarget,S_CYBER_ATK2}, // S_CYBER_ATK1
+  {SPR_CYBR,5,12,A_CyberAttack,S_CYBER_ATK3}, // S_CYBER_ATK2
+  {SPR_CYBR,4,12,A_FaceTarget,S_CYBER_ATK4}, // S_CYBER_ATK3
+  {SPR_CYBR,5,12,A_CyberAttack,S_CYBER_ATK5}, // S_CYBER_ATK4
+  {SPR_CYBR,4,12,A_FaceTarget,S_CYBER_ATK6}, // S_CYBER_ATK5
+  {SPR_CYBR,5,12,A_CyberAttack,S_CYBER_RUN1}, // S_CYBER_ATK6
+  {SPR_CYBR,6,10,A_Pain,S_CYBER_RUN1}, // S_CYBER_PAIN
+  {SPR_CYBR,7,10,NULL,S_CYBER_DIE2}, // S_CYBER_DIE1
+  {SPR_CYBR,8,10,A_Scream,S_CYBER_DIE3}, // S_CYBER_DIE2
+  {SPR_CYBR,9,10,NULL,S_CYBER_DIE4}, // S_CYBER_DIE3
+  {SPR_CYBR,10,10,NULL,S_CYBER_DIE5}, // S_CYBER_DIE4
+  {SPR_CYBR,11,10,NULL,S_CYBER_DIE6}, // S_CYBER_DIE5
+  {SPR_CYBR,12,10,A_Fall,S_CYBER_DIE7}, // S_CYBER_DIE6
+  {SPR_CYBR,13,10,NULL,S_CYBER_DIE8}, // S_CYBER_DIE7
+  {SPR_CYBR,14,10,NULL,S_CYBER_DIE9}, // S_CYBER_DIE8
+  {SPR_CYBR,15,30,NULL,S_CYBER_DIE10}, // S_CYBER_DIE9
+  {SPR_CYBR,15,-1,A_BossDeath,S_NULL}, // S_CYBER_DIE10
+  {SPR_PLSG,0,1,A_WeaponReady,S_PLASMA}, // S_PLASMA
+  {SPR_PLSG,0,1,A_Lower,S_PLASMADOWN}, // S_PLASMADOWN
+  {SPR_PLSG,0,1,A_Raise,S_PLASMAUP}, // S_PLASMAUP
+  {SPR_PLSG,0,3,A_FirePlasma,S_PLASMA2}, // S_PLASMA1
+  {SPR_PLSG,1,20,A_ReFire,S_PLASMA}, // S_PLASMA2
+  {SPR_PLSF,32768,4,A_Light1,S_LIGHTDONE}, // S_PLASMAFLASH1
+  {SPR_PLSF,32769,4,A_Light1,S_LIGHTDONE}, // S_PLASMAFLASH2
+  {SPR_PLSS,32768,6,NULL,S_PLASBALL2}, // S_PLASBALL
+  {SPR_PLSS,32769,6,NULL,S_PLASBALL}, // S_PLASBALL2
+  {SPR_PLSE,32768,4,NULL,S_PLASEXP2}, // S_PLASEXP
+  {SPR_PLSE,32769,4,NULL,S_PLASEXP3}, // S_PLASEXP2
+  {SPR_PLSE,32770,4,NULL,S_PLASEXP4}, // S_PLASEXP3
+  {SPR_PLSE,32771,4,NULL,S_PLASEXP5}, // S_PLASEXP4
+  {SPR_PLSE,32772,4,NULL,S_NULL}, // S_PLASEXP5
+  {SPR_BSKU,0,10,NULL,S_BSKULL2}, // S_BSKULL
+  {SPR_BSKU,32769,10,NULL,S_BSKULL}, // S_BSKULL2
+  {SPR_RSKU,0,10,NULL,S_RSKULL2}, // S_RSKULL
+  {SPR_RSKU,32769,10,NULL,S_RSKULL}, // S_RSKULL2
+  {SPR_YSKU,0,10,NULL,S_YSKULL2}, // S_YSKULL
+  {SPR_YSKU,32769,10,NULL,S_YSKULL}, // S_YSKULL2
+  {SPR_PINV,32768,6,NULL,S_PINV2}, // S_PINV
+  {SPR_PINV,32769,6,NULL,S_PINV3}, // S_PINV2
+  {SPR_PINV,32770,6,NULL,S_PINV4}, // S_PINV3
+  {SPR_PINV,32771,6,NULL,S_PINV}, // S_PINV4
+  {SPR_PSTR,32768,-1,NULL,S_NULL}, // S_PSTR
+  {SPR_CELL,0,-1,NULL,S_NULL}, // S_CELL
+  {SPR_CELP,0,-1,NULL,S_NULL}, // S_CELP
+  {SPR_PLAS,0,-1,NULL,S_NULL}, // S_PLAS
+  {SPR_GOR1,0,10,NULL,S_BLOODYTWITCH2}, // S_BLOODYTWITCH
+  {SPR_GOR1,1,15,NULL,S_BLOODYTWITCH3}, // S_BLOODYTWITCH2
+  {SPR_GOR1,2,8,NULL,S_BLOODYTWITCH4}, // S_BLOODYTWITCH3
+  {SPR_GOR1,1,6,NULL,S_BLOODYTWITCH}, // S_BLOODYTWITCH4
+  {SPR_GOR2,0,-1,NULL,S_NULL}, // S_GOR2
+  {SPR_GOR3,0,-1,NULL,S_NULL}, // S_GOR3
+  {SPR_GOR4,0,-1,NULL,S_NULL}, // S_GOR4
+  {SPR_GOR5,0,-1,NULL,S_NULL}, // S_GOR5
+  {SPR_POL2,0,-1,NULL,S_NULL}, // S_POL2
+  {SPR_POL3,32768,6,NULL,S_POL32}, // S_POL3
+  {SPR_POL3,32769,6,NULL,S_POL3}, // S_POL32
+  {SPR_POL4,0,-1,NULL,S_NULL}, // S_POL4
+  {SPR_COL1,0,-1,NULL,S_NULL}, // S_COL1
+  {SPR_COL2,0,-1,NULL,S_NULL}, // S_COL2
+  {SPR_COL3,0,-1,NULL,S_NULL}, // S_COL3
+  {SPR_COL4,0,-1,NULL,S_NULL}, // S_COL4
+  {SPR_COL5,0,14,NULL,S_HEARTCOL2}, // S_HEARTCOL
+  {SPR_COL5,1,14,NULL,S_HEARTCOL}, // S_HEARTCOL2
+  {SPR_COL6,0,-1,NULL,S_NULL}, // S_COL6
+  {SPR_CEYE,32768,6,NULL,S_EVILEYE2}, // S_EVILEYE
+  {SPR_CEYE,32769,6,NULL,S_EVILEYE3}, // S_EVILEYE2
+  {SPR_CEYE,32770,6,NULL,S_EVILEYE4}, // S_EVILEYE3
+  {SPR_CEYE,32769,6,NULL,S_EVILEYE}, // S_EVILEYE4
+  {SPR_TGRN,32768,4,NULL,S_GREENTORCH2}, // S_GREENTORCH
+  {SPR_TGRN,32769,4,NULL,S_GREENTORCH3}, // S_GREENTORCH2
+  {SPR_TGRN,32770,4,NULL,S_GREENTORCH4}, // S_GREENTORCH3
+  {SPR_TGRN,32771,4,NULL,S_GREENTORCH}, // S_GREENTORCH4
+  {SPR_SMBT,32768,4,NULL,S_BTORCHSHRT2}, // S_BTORCHSHRT
+  {SPR_SMBT,32769,4,NULL,S_BTORCHSHRT3}, // S_BTORCHSHRT2
+  {SPR_SMBT,32770,4,NULL,S_BTORCHSHRT4}, // S_BTORCHSHRT3
+  {SPR_SMBT,32771,4,NULL,S_BTORCHSHRT}, // S_BTORCHSHRT4
+  {SPR_SMGT,32768,4,NULL,S_GTORCHSHRT2}, // S_GTORCHSHRT
+  {SPR_SMGT,32769,4,NULL,S_GTORCHSHRT3}, // S_GTORCHSHRT2
+  {SPR_SMGT,32770,4,NULL,S_GTORCHSHRT4}, // S_GTORCHSHRT3
+  {SPR_SMGT,32771,4,NULL,S_GTORCHSHRT}, // S_GTORCHSHRT4
+  {SPR_SMRT,32768,4,NULL,S_RTORCHSHRT2}, // S_RTORCHSHRT
+  {SPR_SMRT,32769,4,NULL,S_RTORCHSHRT3}, // S_RTORCHSHRT2
+  {SPR_SMRT,32770,4,NULL,S_RTORCHSHRT4}, // S_RTORCHSHRT3
+  {SPR_SMRT,32771,4,NULL,S_RTORCHSHRT}, // S_RTORCHSHRT4
+
+  // Episode 3
+  {SPR_SPID,0,10,A_Look,S_SPID_STND2}, // S_SPID_STND
+  {SPR_SPID,1,10,A_Look,S_SPID_STND}, // S_SPID_STND2
+  {SPR_SPID,0,3,A_Chase,S_SPID_RUN2}, // S_SPID_RUN1
+  {SPR_SPID,0,3,A_Chase,S_SPID_RUN3}, // S_SPID_RUN2
+  {SPR_SPID,1,3,A_Chase,S_SPID_RUN4}, // S_SPID_RUN3
+  {SPR_SPID,1,3,A_Chase,S_SPID_RUN5}, // S_SPID_RUN4
+  {SPR_SPID,2,3,A_Chase,S_SPID_RUN6}, // S_SPID_RUN5
+  {SPR_SPID,2,3,A_Chase,S_SPID_RUN7}, // S_SPID_RUN6
+  {SPR_SPID,3,3,A_Chase,S_SPID_RUN8}, // S_SPID_RUN7
+  {SPR_SPID,3,3,A_Chase,S_SPID_RUN9}, // S_SPID_RUN8
+  {SPR_SPID,4,3,A_Chase,S_SPID_RUN10}, // S_SPID_RUN9
+  {SPR_SPID,4,3,A_Chase,S_SPID_RUN11}, // S_SPID_RUN10
+  {SPR_SPID,5,3,A_Chase,S_SPID_RUN12}, // S_SPID_RUN11
+  {SPR_SPID,5,3,A_Chase,S_SPID_RUN1}, // S_SPID_RUN12
+  {SPR_SPID,32768,20,A_FaceTarget,S_SPID_ATK2}, // S_SPID_ATK1
+  {SPR_SPID,32774,4,A_SPosAttack,S_SPID_ATK3}, // S_SPID_ATK2
+  {SPR_SPID,32775,4,A_SPosAttack,S_SPID_ATK4}, // S_SPID_ATK3
+  {SPR_SPID,32775,1,A_SpidRefire,S_SPID_ATK2}, // S_SPID_ATK4
+  {SPR_SPID,8,3,NULL,S_SPID_PAIN2}, // S_SPID_PAIN
+  {SPR_SPID,8,3,A_Pain,S_SPID_RUN1}, // S_SPID_PAIN2
+  {SPR_SPID,9,20,A_Scream,S_SPID_DIE2}, // S_SPID_DIE1
+  {SPR_SPID,10,10,A_Fall,S_SPID_DIE3}, // S_SPID_DIE2
+  {SPR_SPID,11,10,NULL,S_SPID_DIE4}, // S_SPID_DIE3
+  {SPR_SPID,12,10,NULL,S_SPID_DIE5}, // S_SPID_DIE4
+  {SPR_SPID,13,10,NULL,S_SPID_DIE6}, // S_SPID_DIE5
+  {SPR_SPID,14,10,NULL,S_SPID_DIE7}, // S_SPID_DIE6
+  {SPR_SPID,15,10,NULL,S_SPID_DIE8}, // S_SPID_DIE7
+  {SPR_SPID,16,10,NULL,S_SPID_DIE9}, // S_SPID_DIE8
+  {SPR_SPID,17,10,NULL,S_SPID_DIE10}, // S_SPID_DIE9
+  {SPR_SPID,18,30,NULL,S_SPID_DIE11}, // S_SPID_DIE10
+  {SPR_SPID,18,-1,A_BossDeath,S_NULL}, // S_SPID_DIE11
+  {SPR_BFGG,0,1,A_WeaponReady,S_BFG}, // S_BFG
+  {SPR_BFGG,0,1,A_Lower,S_BFGDOWN}, // S_BFGDOWN
+  {SPR_BFGG,0,1,A_Raise,S_BFGUP}, // S_BFGUP
+  {SPR_BFGG,0,20,NULL,S_BFG2}, // S_BFG1
+  {SPR_BFGG,1,10,A_GunFlash,S_BFG3}, // S_BFG2
+  {SPR_BFGG,1,10,A_FireBFG,S_BFG4}, // S_BFG3
+  {SPR_BFGG,1,20,A_ReFire,S_BFG}, // S_BFG4
+  {SPR_BFGF,32768,11,A_Light1,S_BFGFLASH2}, // S_BFGFLASH1
+  {SPR_BFGF,32769,6,A_Light2,S_LIGHTDONE}, // S_BFGFLASH2
+  {SPR_BFS1,32768,4,NULL,S_BFGSHOT2}, // S_BFGSHOT
+  {SPR_BFS1,32769,4,NULL,S_BFGSHOT}, // S_BFGSHOT2
+  {SPR_BFE1,32768,8,NULL,S_BFGLAND2}, // S_BFGLAND
+  {SPR_BFE1,32769,8,NULL,S_BFGLAND3}, // S_BFGLAND2
+  {SPR_BFE1,32770,8,A_BFGSpray,S_BFGLAND4}, // S_BFGLAND3
+  {SPR_BFE1,32771,8,NULL,S_BFGLAND5}, // S_BFGLAND4
+  {SPR_BFE1,32772,8,NULL,S_BFGLAND6}, // S_BFGLAND5
+  {SPR_BFE1,32773,8,NULL,S_NULL}, // S_BFGLAND6
+  {SPR_BFE2,32768,8,NULL,S_BFGEXP2}, // S_BFGEXP
+  {SPR_BFE2,32769,8,NULL,S_BFGEXP3}, // S_BFGEXP2
+  {SPR_BFE2,32770,8,NULL,S_BFGEXP4}, // S_BFGEXP3
+  {SPR_BFE2,32771,8,NULL,S_NULL}, // S_BFGEXP4
+  {SPR_BFUG,0,-1,NULL,S_NULL}, // S_BFUG
+  {SPR_POL1,0,-1,NULL,S_NULL}, // S_DEADSTICK
+  {SPR_SMIT,0,-1,NULL,S_NULL}, // S_STALAGTITE
+  {SPR_TRE2,0,-1,NULL,S_NULL}, // S_BIGTREE
+  {SPR_TRE1,0,-1,NULL,S_NULL}, // S_TORCHTREE
+  {SPR_POL6,0,6,NULL,S_LIVESTICK2}, // S_LIVESTICK
+  {SPR_POL6,1,8,NULL,S_LIVESTICK}, // S_LIVESTICK2
+  {SPR_TBLU,32768,4,NULL,S_BLUETORCH2}, // S_BLUETORCH
+  {SPR_TBLU,32769,4,NULL,S_BLUETORCH3}, // S_BLUETORCH2
+  {SPR_TBLU,32770,4,NULL,S_BLUETORCH4}, // S_BLUETORCH3
+  {SPR_TBLU,32771,4,NULL,S_BLUETORCH}, // S_BLUETORCH4
+  {SPR_FSKU,32768,6,NULL,S_FLOATSKULL2}, // S_FLOATSKULL
+  {SPR_FSKU,32769,6,NULL,S_FLOATSKULL3}, // S_FLOATSKULL2
+  {SPR_FSKU,32770,6,NULL,S_FLOATSKULL}, // S_FLOATSKULL3
 };
 
 // ********************************************************************
@@ -806,6 +1013,207 @@ const mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
     0,    // damage
     sfx_None,   // activesound
     MF_NOBLOCKMAP|MF_NOSECTOR    // flags
+  },
+
+  // Episode 2. Without sounds, because this calculator cannot play any.
+  {   // MT_HEAD
+    3005,   // doomednum
+    S_HEAD_STND,   // spawnstate
+    400,   // spawnhealth
+    S_HEAD_RUN1,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_HEAD_PAIN,   // painstate
+    128,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_HEAD_ATK1,   // missilestate
+    S_HEAD_DIE1,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    8,   // speed
+    31*FRACUNIT,   // radius
+    56*FRACUNIT,   // height
+    400,   // mass
+    0,   // damage
+    sfx_None,   // activesound
+    MF_SOLID|MF_SHOOTABLE|MF_FLOAT|MF_NOGRAVITY|MF_COUNTKILL   // flags
+  },
+
+  {   // MT_SKULL
+    3006,   // doomednum
+    S_SKULL_STND,   // spawnstate
+    100,   // spawnhealth
+    S_SKULL_RUN1,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_SKULL_PAIN,   // painstate
+    256,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_SKULL_ATK1,   // missilestate
+    S_SKULL_DIE1,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    8,   // speed
+    16*FRACUNIT,   // radius
+    56*FRACUNIT,   // height
+    50,   // mass
+    3,   // damage
+    sfx_None,   // activesound
+    MF_SOLID|MF_SHOOTABLE|MF_FLOAT|MF_NOGRAVITY   // flags
+  },
+
+  {   // MT_CYBORG
+    16,   // doomednum
+    S_CYBER_STND,   // spawnstate
+    4000,   // spawnhealth
+    S_CYBER_RUN1,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_CYBER_PAIN,   // painstate
+    20,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_CYBER_ATK1,   // missilestate
+    S_CYBER_DIE1,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    16,   // speed
+    40*FRACUNIT,   // radius
+    110*FRACUNIT,   // height
+    1000,   // mass
+    0,   // damage
+    sfx_None,   // activesound
+    MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL   // flags
+  },
+
+  {   // MT_SPIDER
+    7,   // doomednum
+    S_SPID_STND,   // spawnstate
+    3000,   // spawnhealth
+    S_SPID_RUN1,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_SPID_PAIN,   // painstate
+    40,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_SPID_ATK1,   // missilestate
+    S_SPID_DIE1,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    12,   // speed
+    128*FRACUNIT,   // radius
+    100*FRACUNIT,   // height
+    1000,   // mass
+    0,   // damage
+    sfx_None,   // activesound
+    MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL   // flags
+  },
+
+  {   // MT_BFG
+    -1,   // doomednum
+    S_BFGSHOT,   // spawnstate
+    1000,   // spawnhealth
+    S_NULL,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_NULL,   // painstate
+    0,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_NULL,   // missilestate
+    S_BFGLAND,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    25*FRACUNIT,   // speed
+    13*FRACUNIT,   // radius
+    8*FRACUNIT,   // height
+    100,   // mass
+    100,   // damage
+    sfx_None,   // activesound
+    MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY   // flags
+  },
+
+  {   // MT_EXTRABFG
+    -1,   // doomednum
+    S_BFGEXP,   // spawnstate
+    1000,   // spawnhealth
+    S_NULL,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_NULL,   // painstate
+    0,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_NULL,   // missilestate
+    S_NULL,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    0,   // speed
+    20*FRACUNIT,   // radius
+    16*FRACUNIT,   // height
+    100,   // mass
+    0,   // damage
+    sfx_None,   // activesound
+    MF_NOBLOCKMAP|MF_NOGRAVITY   // flags
+  },
+
+  {   // MT_HEADSHOT
+    -1,   // doomednum
+    S_RBALL1,   // spawnstate
+    1000,   // spawnhealth
+    S_NULL,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_NULL,   // painstate
+    0,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_NULL,   // missilestate
+    S_RBALLX1,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    10*FRACUNIT,   // speed
+    6*FRACUNIT,   // radius
+    8*FRACUNIT,   // height
+    100,   // mass
+    5,   // damage
+    sfx_None,   // activesound
+    MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY   // flags
+  },
+
+  {   // MT_PLASMA
+    -1,   // doomednum
+    S_PLASBALL,   // spawnstate
+    1000,   // spawnhealth
+    S_NULL,   // seestate
+    sfx_None,   // seesound
+    8,   // reactiontime
+    sfx_None,   // attacksound
+    S_NULL,   // painstate
+    0,   // painchance
+    sfx_None,   // painsound
+    S_NULL,   // meleestate
+    S_NULL,   // missilestate
+    S_PLASEXP,   // deathstate
+    S_NULL,   // xdeathstate
+    sfx_None,   // deathsound
+    25*FRACUNIT,   // speed
+    13*FRACUNIT,   // radius
+    8*FRACUNIT,   // height
+    100,   // mass
+    5,   // damage
+    sfx_None,   // activesound
+    MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY   // flags
   },
 
   {   // MT_MISC0
@@ -1656,6 +2064,60 @@ const mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
     0,    // damage
     sfx_None,   // activesound
     0    // flags
-  }
+  },
+
+#define ITEM(doomednum, state, radius, height, flags) \
+  {doomednum, state, 1000, S_NULL, sfx_None, 8, sfx_None, S_NULL, 0, sfx_None, S_NULL, S_NULL, S_NULL, S_NULL, sfx_None, \
+   0, (radius)*FRACUNIT, (height)*FRACUNIT, 100, 0, sfx_None, flags}
+
+  // Episode 2: items, decorations and dead monsters
+  ITEM(39, S_YSKULL, 20, 16, MF_SPECIAL), // MT_MISC7
+  ITEM(38, S_RSKULL, 20, 16, MF_SPECIAL), // MT_MISC8
+  ITEM(40, S_BSKULL, 20, 16, MF_SPECIAL), // MT_MISC9
+  ITEM(2022, S_PINV, 20, 16, MF_SPECIAL|MF_COUNTITEM), // MT_INV
+  ITEM(2023, S_PSTR, 20, 16, MF_SPECIAL|MF_COUNTITEM), // MT_MISC13
+  ITEM(2047, S_CELL, 20, 16, MF_SPECIAL), // MT_MISC20
+  ITEM(17, S_CELP, 20, 16, MF_SPECIAL), // MT_MISC21
+  ITEM(2004, S_PLAS, 20, 16, MF_SPECIAL), // MT_MISC28
+  ITEM(30, S_COL1, 16, 16, MF_SOLID), // MT_MISC32
+  ITEM(31, S_COL2, 16, 16, MF_SOLID), // MT_MISC33
+  ITEM(32, S_COL3, 16, 16, MF_SOLID), // MT_MISC34
+  ITEM(33, S_COL4, 16, 16, MF_SOLID), // MT_MISC35
+  ITEM(37, S_COL6, 16, 16, MF_SOLID), // MT_MISC36
+  ITEM(36, S_HEARTCOL, 16, 16, MF_SOLID), // MT_MISC37
+  ITEM(41, S_EVILEYE, 16, 16, MF_SOLID), // MT_MISC38
+  ITEM(45, S_GREENTORCH, 16, 16, MF_SOLID), // MT_MISC42
+  ITEM(55, S_BTORCHSHRT, 16, 16, MF_SOLID), // MT_MISC44
+  ITEM(56, S_GTORCHSHRT, 16, 16, MF_SOLID), // MT_MISC45
+  ITEM(57, S_RTORCHSHRT, 16, 16, MF_SOLID), // MT_MISC46
+  ITEM(49, S_BLOODYTWITCH, 16, 68, MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC51
+  ITEM(50, S_GOR2, 16, 84, MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC52
+  ITEM(51, S_GOR3, 16, 84, MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC53
+  ITEM(52, S_GOR4, 16, 68, MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC54
+  ITEM(60, S_GOR4, 20, 68, MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC57
+  ITEM(61, S_GOR3, 20, 52, MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC58
+  ITEM(62, S_GOR5, 20, 52, MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC59
+  ITEM(63, S_BLOODYTWITCH, 20, 68, MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC60
+  ITEM(22, S_HEAD_DIE6, 20, 16, 0), // MT_MISC61
+  ITEM(18, S_POSS_DIE5, 20, 16, 0), // MT_MISC63
+  ITEM(21, S_SARG_DIE6, 20, 16, 0), // MT_MISC64
+  ITEM(23, S_SKULL_DIE6, 20, 16, 0), // MT_MISC65
+  ITEM(19, S_SPOS_DIE5, 20, 16, 0), // MT_MISC67
+  ITEM(28, S_POL2, 16, 16, MF_SOLID), // MT_MISC72
+  ITEM(27, S_POL4, 16, 16, MF_SOLID), // MT_MISC73
+  ITEM(29, S_POL3, 16, 16, MF_SOLID), // MT_MISC74
+
+  // Episode 3
+  ITEM(2006, S_BFUG, 20, 16, MF_SPECIAL), // MT_MISC25
+  ITEM(42, S_FLOATSKULL, 16, 16, MF_SOLID), // MT_MISC39
+  ITEM(43, S_TORCHTREE, 16, 16, MF_SOLID), // MT_MISC40
+  ITEM(44, S_BLUETORCH, 16, 16, MF_SOLID), // MT_MISC41
+  ITEM(47, S_STALAGTITE, 16, 16, MF_SOLID), // MT_MISC47
+  ITEM(54, S_BIGTREE, 32, 16, MF_SOLID), // MT_MISC76
+  ITEM(53, S_GOR5, 16, 52, MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC55
+  ITEM(59, S_GOR2, 20, 84, MF_SPAWNCEILING|MF_NOGRAVITY), // MT_MISC56
+  ITEM(20, S_TROO_DIE5, 20, 16, 0), // MT_MISC66
+  ITEM(25, S_DEADSTICK, 16, 16, MF_SOLID), // MT_MISC70
+  ITEM(26, S_LIVESTICK, 16, 16, MF_SOLID), // MT_MISC75
 
 };

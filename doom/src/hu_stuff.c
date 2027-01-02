@@ -104,17 +104,41 @@ void HU_Init(void)
 //
 // Builtin map names.
 //
-static const char *const mapnames[] =
+static const char *const mapnames[][9] =
 {
-    HUSTR_E1M1,
-    HUSTR_E1M2,
-    HUSTR_E1M3,
-    HUSTR_E1M4,
-    HUSTR_E1M5,
-    HUSTR_E1M6,
-    HUSTR_E1M7,
-    HUSTR_E1M8,
-    HUSTR_E1M9,
+    {
+        HUSTR_E1M1,
+        HUSTR_E1M2,
+        HUSTR_E1M3,
+        HUSTR_E1M4,
+        HUSTR_E1M5,
+        HUSTR_E1M6,
+        HUSTR_E1M7,
+        HUSTR_E1M8,
+        HUSTR_E1M9,
+    },
+    {
+        HUSTR_E2M1,
+        HUSTR_E2M2,
+        HUSTR_E2M3,
+        HUSTR_E2M4,
+        HUSTR_E2M5,
+        HUSTR_E2M6,
+        HUSTR_E2M7,
+        HUSTR_E2M8,
+        HUSTR_E2M9,
+    },
+    {
+        HUSTR_E3M1,
+        HUSTR_E3M2,
+        HUSTR_E3M3,
+        HUSTR_E3M4,
+        HUSTR_E3M5,
+        HUSTR_E3M6,
+        HUSTR_E3M7,
+        HUSTR_E3M8,
+        HUSTR_E3M9,
+    },
 };
 
 
@@ -140,8 +164,8 @@ void HU_Start(void)
 	w_message.lineoftext[0] = 0;
 
 	// create the map title widget - map title display in lower left of automap
-	w_title.len       = strlen(mapnames[_g_gamemap - 1]);
-	strcpy(w_title.lineoftext, mapnames[_g_gamemap - 1]);
+	w_title.len       = strlen(mapnames[_g_gameepisode - 1][_g_gamemap - 1]);
+	strcpy(w_title.lineoftext, mapnames[_g_gameepisode - 1][_g_gamemap - 1]);
 }
 
 

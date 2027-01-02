@@ -4,7 +4,7 @@ Doom8088 (GPL-2.0, see LICENSE) with a small calculator layer in `src/ce/`. Edit
 
 To install it, see `../INSTALL.md`.
 
-1. `python tools/convert.py DOOM1.WAD path/to/jWadUtil/src/main/resources levels` makes the game data (shareware 1.9, Episode 1): 24 files, DOOMD0-DOOMD23.
+1. `python tools/convert.py DOOM1.WAD path/to/jWadUtil/src/main/resources levels` makes the game data (shareware 1.9, Episode 1): 20 files, DOOMD0-DOOMD19. With DOOM.WAD (1.9) it makes Episode 2, or Episode 3 with a `3` at the end: 25 files each, only tested in the emulator.
 2. `make -j6` makes `bin/DOOMCE.8ek`.
 3. The calculator only accepts the app through `../app-installer`.
 

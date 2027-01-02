@@ -39,6 +39,7 @@
 #include "p_map.h"
 #include "p_inter.h"
 #include "p_pspr.h"
+#include "p_spec.h"
 #include "p_enemy.h"
 #include "m_random.h"
 #include "s_sound.h"
@@ -167,6 +168,14 @@ weapontype_t P_SwitchWeapon(player_t *player)
         if (player->weaponowned[wp_missile] && player->ammo[am_misl])
           newweapon = wp_missile;
         break;
+      case 6:
+        if (player->weaponowned[wp_plasma] && player->ammo[am_cell])
+          newweapon = wp_plasma;
+        break;
+      case 7:
+        if (player->weaponowned[wp_bfg] && player->ammo[am_cell] >= BFGCELLS)
+          newweapon = wp_bfg;
+        break;
       case 8:
         if (player->weaponowned[wp_chainsaw])
           newweapon = wp_chainsaw;
@@ -219,6 +228,13 @@ static weapontype_t P_CheckCanSwitchWeapon(weapontype_t weapon, player_t* player
         {
             if (player->ammo[am_cell])
                 return wp_plasma;
+        }
+        break;
+
+        case wp_bfg:
+        {
+            if (player->ammo[am_cell] >= BFGCELLS)
+                return wp_bfg;
         }
         break;
 
@@ -409,9 +425,17 @@ static void P_RecursiveSound(sector_t __far* sec, int16_t soundblocks, mobj_t __
 // If a monster yells at a player,
 // it will alert other monsters to the player.
 //
+// CE: a second shot from the same sector is heard in the same places, unless a floor or ceiling has moved.
+// Only the player makes noise.
+//
+const sector_t __far* noisesector;
+
 static void P_NoiseAlert(mobj_t __far* emitter)
 {
   validcount++;
+  if (noisesector == emitter->subsector->sector)
+    return;
+  noisesector = emitter->subsector->sector;
   P_RecursiveSound(emitter->subsector->sector, 0, emitter);
 }
 
@@ -711,7 +735,32 @@ void A_FireMissile(player_t *player, pspdef_t *psp)
 
 	S_StartSound(player->mo, sfx_rlaunc);
 	player->ammo[weaponinfo[player->readyweapon].ammo]--;
-	P_SpawnPlayerMissile(player->mo);
+	P_SpawnPlayerMissile(player->mo, MT_ROCKET);
+}
+
+//
+// A_FirePlasma
+//
+
+void A_FirePlasma(player_t *player, pspdef_t *psp)
+{
+	UNUSED(psp);
+
+	player->ammo[weaponinfo[player->readyweapon].ammo]--;
+	A_FireSomething(player, P_Random() & 1);
+	P_SpawnPlayerMissile(player->mo, MT_PLASMA);
+}
+
+//
+// A_FireBFG
+//
+
+void A_FireBFG(player_t *player, pspdef_t *psp)
+{
+	UNUSED(psp);
+
+	player->ammo[weaponinfo[player->readyweapon].ammo] -= BFGCELLS;
+	P_SpawnPlayerMissile(player->mo, MT_BFG);
 }
 
 

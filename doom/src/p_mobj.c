@@ -404,6 +404,13 @@ static void P_XYMovement(mobj_t __far* mo)
 
     if (!(mo->momx | mo->momy)) // Any momentum?
     {
+        if (mo->flags & MF_SKULLFLY)
+        {
+            // the skull slammed into something
+            mo->flags &= ~MF_SKULLFLY;
+            mo->momz = 0;
+            P_SetMobjState(mo, mobjinfo[mo->type].spawnstate);
+        }
         return;
     }
 
@@ -488,7 +495,7 @@ static void P_XYMovement(mobj_t __far* mo)
     // slow down
 
     /* no friction for missiles or skulls ever, no friction when airborne */
-    if (mo->flags & MF_MISSILE || mo->z > mo->floorz)
+    if (mo->flags & (MF_MISSILE | MF_SKULLFLY) || mo->z > mo->floorz)
         return;
 
     /* killough 8/11/98: add bouncers
@@ -587,6 +594,19 @@ static void P_ZMovement(mobj_t __far* mo)
   // adjust altitude
 
   mo->z += mo->momz;
+
+  // float down towards target if too close
+
+  if ((mo->flags & MF_FLOAT) && mo->target && !(mo->flags & (MF_SKULLFLY | MF_INFLOAT)))
+    {
+    fixed_t dist  = P_AproxDistance(mo->x - mo->target->x, mo->y - mo->target->y);
+    fixed_t delta = mo->target->z + (mo->height >> 1) - mo->z;
+
+    if (delta < 0 && dist < -delta * 3)
+      mo->z -= FLOATSPEED;
+    else if (delta > 0 && dist < delta * 3)
+      mo->z += FLOATSPEED;
+    }
 
   // clip movement
 
@@ -719,7 +739,7 @@ static void P_NightmareRespawn(mobj_t __far* mobj)
 void P_MobjThinker (mobj_t __far* mobj)
 {
     // momentum movement
-    if (mobj->momx | mobj->momy)
+    if ((mobj->momx | mobj->momy) || (mobj->flags & MF_SKULLFLY))
     {
         P_XYMovement(mobj);
         if (mobj->thinker.function != P_MobjThinker) // cph - Must've been removed
@@ -1035,7 +1055,7 @@ void P_SpawnMapThing(const mapthing_t __far* mthing)
     x = ((int32_t)mthing->x) << FRACBITS;
     y = ((int32_t)mthing->y) << FRACBITS;
 
-    mobj = P_SpawnMobj(x, y, ONFLOORZ, i);
+    mobj = P_SpawnMobj(x, y, mobjinfo[i].flags & MF_SPAWNCEILING ? ONCEILINGZ : ONFLOORZ, i);
 
     if (mobj->tics > 0)
         mobj->tics = 1 + (P_Random () % mobj->tics);
@@ -1180,7 +1200,7 @@ mobj_t __far* P_SpawnMissile(mobj_t __far* source, mobj_t __far* dest, mobjtype_
 // Tries to aim at a nearby monster
 //
 
-void P_SpawnPlayerMissile(mobj_t __far* source)
+void P_SpawnPlayerMissile(mobj_t __far* source, mobjtype_t type)
 {
 	mobj_t __far* th;
 	fixed_t x, y, z, slope = 0;
@@ -1201,7 +1221,7 @@ void P_SpawnPlayerMissile(mobj_t __far* source)
 	y = source->y;
 	z = source->z + 4 * 8 * FRACUNIT;
 
-	th = P_SpawnMobj(x,y,z, MT_ROCKET);
+	th = P_SpawnMobj(x,y,z, type);
 
 	if (mobjinfo[th->type].seesound)
 		S_StartSound(th, mobjinfo[th->type].seesound);

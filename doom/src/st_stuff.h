@@ -55,11 +55,9 @@ void ST_initPalette(void);
 void ST_doPaletteStuff(void);
 
 // Called by main loop.
-void ST_Drawer(void);
+void ST_Drawer(boolean all);
 
-void ST_doRefresh(void);
-
-boolean ST_NeedUpdate(void);
+void ST_doRefresh(boolean all);
 
 // Called when the console player is spawned on each level.
 void ST_Start(void);

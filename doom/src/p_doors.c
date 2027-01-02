@@ -132,7 +132,7 @@ void T_VerticalDoor(vldoor_t __far* door)
 
     case -1:
       // Door is moving down
-      res = T_MovePlaneCeiling(door->sector, door->speed, door->sector->floorheight, door->direction);
+      res = T_MovePlaneCeiling(door->sector, door->speed, door->sector->floorheight, false, door->direction);
 
       /* killough 10/98: implement gradual lighting effects */
       // e6y: "Tagged doors don't trigger special lighting" handled wrong
@@ -152,6 +152,7 @@ void T_VerticalDoor(vldoor_t __far* door)
         {
           // regular open and close doors are all done, remove them
           case normal:
+          case dclose:
             door->sector->ceilingdata = NULL; //jff 2/22/98
             P_RemoveThinker (&door->thinker);  // unlink and free
             break;
@@ -169,7 +170,7 @@ void T_VerticalDoor(vldoor_t __far* door)
       /* jff 1/31/98 turn lighting off in tagged sectors of manual doors
        * killough 10/98: replaced with gradual lighting code
        */
-      else if (res == crushed) // handle door meeting obstruction on way down
+      else if (res == crushed && door->type != dclose) // handle door meeting obstruction on way down
       {
         // other types bounce off the obstruction
         door->direction = 1;
@@ -179,7 +180,7 @@ void T_VerticalDoor(vldoor_t __far* door)
 
     case 1:
       // Door is moving up
-      res = T_MovePlaneCeiling(door->sector, door->speed, door->topheight, door->direction);
+      res = T_MovePlaneCeiling(door->sector, door->speed, door->topheight, false, door->direction);
 
       /* killough 10/98: implement gradual lighting effects */
       // e6y: "Tagged doors don't trigger special lighting" handled wrong
@@ -264,6 +265,12 @@ boolean EV_DoDoor(const line_t __far* line, vldoor_e type)
     // setup door parameters according to type of door
     switch(type)
     {
+      case dclose:
+        door->topheight = P_FindLowestCeilingSurrounding(sec) - 4*FRACUNIT;
+        door->direction = -1;
+        S_StartSound2(&door->sector->soundorg,sfx_dorcls);
+        break;
+
       case close30ThenOpen:
         door->topheight = sec->ceilingheight;
         door->direction = -1;

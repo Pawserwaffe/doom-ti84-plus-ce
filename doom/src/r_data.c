@@ -134,7 +134,7 @@ static void R_LoadTexture(int16_t texture_num)
     texpatch_t __far* patch = texture->patches;
     const mappatch_t __far* mpatch = mtexture->patches;
 
-    texture->overlapped = false;
+    texture->overlapped = false; // or packed: what R_ComposeColumn has to put together
 
     //Skip to list of names.
     pnames += 4;
@@ -149,6 +149,11 @@ static void R_LoadTexture(int16_t texture_num)
 
         patch->patch_num   = W_GetNumForName(pname);
         patch->patch_width = V_NumPatchWidthDontCache(patch->patch_num);
+
+        const patch_t __far* picture = W_GetLumpByNum(patch->patch_num);
+        if (PACKED_COLORS(picture))
+            texture->overlapped = true;
+        Z_ChangeTagToCache(picture);
     }
 
     pnames -= 4;
@@ -229,7 +234,7 @@ static int16_t R_GetTextureNumForName(const char* tex_name)
         }
     }
 
-    I_Error("R_GetTextureNumForName: texture name: %s not found.", tex_name);
+    Z_ChangeTagToCache(maptex);
     return -1;
 }
 

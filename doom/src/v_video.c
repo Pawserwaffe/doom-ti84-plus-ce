@@ -47,7 +47,7 @@
 
 void V_DrawRawFullScreen(int16_t num)
 {
-	V_DrawRaw(num, 0);
+	V_DrawPacked(num);
 }
 
 

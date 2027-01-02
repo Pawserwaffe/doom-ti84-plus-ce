@@ -111,6 +111,8 @@ extern line_t __far* _g_spechit[4];
 
 extern int16_t _g_numspechit;
 
+extern boolean _g_floatok; // if the move would be ok at another height
+
 
 extern mobj_t __far*   _g_linetarget; // who got hit (or NULL)
 

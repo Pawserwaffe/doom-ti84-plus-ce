@@ -121,7 +121,7 @@ typedef struct player_s
 
   // Power ups. invinc and invis are tic counters.
   int16_t                 powers[NUMPOWERS];
-  boolean             cards[NUMCARDS];
+  int8_t              cards[NUMCARDS]; // 1 is a card, 2 a skull
   boolean             backpack;
 
   // Frags, kills of other players.
@@ -160,6 +160,9 @@ typedef struct player_s
   // Who did damage (NULL for floors/ceilings).
   mobj_t __far*             attacker;
 
+  // True if secret level has been done. CE: here because the compiler cannot write an int16_t at 127.
+  boolean             didsecret;
+
   // So gun flashes light up areas.
   int16_t                 extralight;
 
@@ -169,9 +172,6 @@ typedef struct player_s
 
   // Overlay view sprites (gun, etc).
   pspdef_t            psprites[NUMPSPRITES];
-
-  // True if secret level has been done.
-  boolean             didsecret;
 
 } player_t;
 

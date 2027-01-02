@@ -48,6 +48,7 @@
 
 
 static boolean nofit;
+static boolean crunch;
 
 
 //
@@ -149,6 +150,22 @@ static void PIT_ChangeSector(mobj_t __far* thing)
     }
 
   nofit = true;
+
+  if (crunch && !((int16_t)_g_leveltime & 3))
+    {
+    mobj_t __far* mo;
+    int16_t t;
+
+    P_DamageMobj (thing, NULL, NULL, 10);
+
+    // spray blood in a random direction
+
+    mo = P_SpawnMobj (thing->x, thing->y, thing->z + thing->height/2, MT_BLOOD);
+    t = P_Random();
+    mo->momx = (fixed_t)(t - P_Random()) << 12;
+    t = P_Random();
+    mo->momy = (fixed_t)(t - P_Random()) << 12;
+    }
   }
 
 
@@ -159,11 +176,12 @@ static void PIT_ChangeSector(mobj_t __far* thing)
 // sector. Both more accurate and faster.
 //
 
-static boolean P_CheckSector(sector_t __far* sector)
+static boolean P_CheckSector(sector_t __far* sector, boolean crush)
   {
   msecnode_t __far* n;
 
   nofit = false;
+  crunch = crush;
 
   // killough 4/4/98: scan list front-to-back until empty or exhausted,
   // restarting from beginning after each thing is processed. Avoids
@@ -215,8 +233,9 @@ static boolean P_CheckSector(sector_t __far* sector)
 //  pastdest - plane moved normally and is now at destination height
 //  crushed - plane encountered an obstacle, is holding until removed
 //
-result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, int8_t direction)
+result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, boolean crush, int8_t direction)
 {
+  noisesector = NULL;
   boolean       flag;
   fixed_t       lastpos;
   fixed_t       destheight; //jff 02/04/98 used to keep floors/ceilings
@@ -230,11 +249,11 @@ result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, i
           {
             lastpos = sector->floorheight;
             sector->floorheight = dest;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
             if (flag == true)
             {
               sector->floorheight =lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
             }
             return pastdest;
           }
@@ -242,7 +261,7 @@ result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, i
           {
             lastpos = sector->floorheight;
             sector->floorheight -= speed;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
       /* cph - make more compatible with original Doom, by
        *  reintroducing this code. This means floors can't lower
        *  if objects are stuck in the ceiling */
@@ -259,11 +278,11 @@ result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, i
           {
             lastpos = sector->floorheight;
             sector->floorheight = destheight;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
             if (flag == true)
             {
               sector->floorheight = lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
             }
             return pastdest;
           }
@@ -272,12 +291,14 @@ result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, i
             // crushing is possible
             lastpos = sector->floorheight;
             sector->floorheight += speed;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
             if (flag == true)
             {
+              if (crush)
+                return crushed;
 
               sector->floorheight = lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
               return crushed;
             }
           }
@@ -288,8 +309,9 @@ result_e T_MovePlaneFloor(sector_t __far* sector, fixed_t speed, fixed_t dest, i
 }
 
 
-result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest, int8_t direction)
+result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest, boolean crush, int8_t direction)
 {
+  noisesector = NULL;
   boolean       flag;
   fixed_t       lastpos;
   fixed_t       destheight; //jff 02/04/98 used to keep floors/ceilings
@@ -307,12 +329,12 @@ result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest,
           {
             lastpos = sector->ceilingheight;
             sector->ceilingheight = destheight;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
 
             if (flag == true)
             {
               sector->ceilingheight = lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
             }
             return pastdest;
           }
@@ -321,12 +343,15 @@ result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest,
             // crushing is possible
             lastpos = sector->ceilingheight;
             sector->ceilingheight -= speed;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
 
             if (flag == true)
             {
+              if (crush)
+                return crushed;
+
               sector->ceilingheight = lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
               return crushed;
             }
           }
@@ -338,11 +363,11 @@ result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest,
           {
             lastpos = sector->ceilingheight;
             sector->ceilingheight = dest;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
             if (flag == true)
             {
               sector->ceilingheight = lastpos;
-              P_CheckSector(sector);
+              P_CheckSector(sector, crush);
             }
             return pastdest;
           }
@@ -350,7 +375,7 @@ result_e T_MovePlaneCeiling(sector_t __far* sector, fixed_t speed, fixed_t dest,
           {
             lastpos = sector->ceilingheight;
             sector->ceilingheight += speed;
-            flag = P_CheckSector(sector);
+            flag = P_CheckSector(sector, crush);
           }
           break;
       }
@@ -379,6 +404,7 @@ typedef struct
   floor_e type;
   int8_t  direction;
   int16_t texture;
+  int16_t newspecial;
   fixed_t floordestheight;
   fixed_t speed;
 } floormove_t;
@@ -388,7 +414,7 @@ static void T_MoveFloor(floormove_t __far* floor)
   result_e      res;
 
   // move the floor
-  res = T_MovePlaneFloor(floor->sector, floor->speed, floor->floordestheight, floor->direction);
+  res = T_MovePlaneFloor(floor->sector, floor->speed, floor->floordestheight, floor->type == raiseFloorCrush, floor->direction);
 
   if (!((int16_t)_g_leveltime&7))     // make the floormove sound
     S_StartSound2(&floor->sector->soundorg, sfx_stnmov);
@@ -406,6 +432,11 @@ static void T_MoveFloor(floormove_t __far* floor)
         default:
           break;
       }
+    }
+    else if (floor->type == lowerAndChange)
+    {
+      floor->sector->special  = floor->newspecial;
+      floor->sector->floorpic = floor->texture;
     }
 
     floor->sector->floordata = NULL; //jff 2/22/98
@@ -450,6 +481,131 @@ fixed_t P_FindNextHighestFloor(sector_t __far* sec)
    * heightlist[0] (local variable), i.e. noise off the stack. 0 is right for
    * RETURN01 E1M2, so let's take that. */
   return currentheight;
+}
+
+
+//
+// P_FindShortestLowerTexture()
+//
+// Passed a sector, returns the height of the shortest lower texture on a two-sided line around it
+//
+static int16_t P_FindShortestLowerTexture(sector_t __far* sec)
+{
+  int16_t height = 32000;
+
+  for (int16_t i = 0; i < sec->linecount; i++)
+  {
+    const line_t __far* line = sec->lines[i];
+
+    if (line->flags & ML_TWOSIDED)
+      for (int8_t j = 0; j < 2; j++)
+      {
+        int16_t texture = _g_sides[line->sidenum[j]].bottomtexture;
+        // no texture counts as the first one, 72 high, like in the original
+        int16_t h = texture ? R_GetTexture(texture)->height : 72;
+        if (h < height)
+          height = h;
+      }
+  }
+  return height == 32000 ? 0 : height;
+}
+
+
+//
+// Moving ceilings
+//
+
+typedef struct
+{
+  thinker_t thinker;
+  sector_t __far* sector;
+  ceiling_e type;
+  int8_t  direction; // 1 = up, 0 = stopped, -1 = down
+  int8_t  olddirection;
+  fixed_t bottomheight;
+  fixed_t topheight;
+  fixed_t speed;
+} ceiling_t;
+
+static void T_MoveCeiling(ceiling_t __far* ceiling)
+{
+  if (!ceiling->direction)
+    return;
+
+  result_e res = T_MovePlaneCeiling(ceiling->sector, ceiling->speed,
+    ceiling->direction == 1 ? ceiling->topheight : ceiling->bottomheight,
+    ceiling->direction == -1 && ceiling->type != lowerAndCrush, ceiling->direction);
+
+  if (!((int16_t)_g_leveltime&7))
+    S_StartSound2(&ceiling->sector->soundorg, sfx_stnmov);
+
+  if (res == pastdest)
+  {
+    if (ceiling->type >= lowerAndCrush) // once only
+    {
+      ceiling->sector->ceilingdata = NULL;
+      P_RemoveThinker(&ceiling->thinker);
+      return;
+    }
+    if (ceiling->direction == -1 && ceiling->type == crushAndRaise)
+      ceiling->speed = CEILSPEED;
+    ceiling->direction = -ceiling->direction;
+  }
+  else if (res == crushed && ceiling->type != fastCrushAndRaise)
+    ceiling->speed = CEILSPEED / 8;
+}
+
+//
+// EV_DoCeiling()
+//
+// Start the crushers with the same tag as the line, or start them again after EV_CeilingCrushStop
+//
+boolean EV_DoCeiling(const line_t __far* line, ceiling_e type)
+{
+  int16_t secnum = -1;
+  boolean rtn = false;
+
+  while ((secnum = P_FindSectorFromLineTag(line,secnum)) >= 0)
+  {
+    sector_t __far* sec = &_g_sectors[secnum];
+    ceiling_t __far* ceiling = sec->ceilingdata;
+
+    if (ceiling)
+    {
+      if (ceiling->thinker.function == T_MoveCeiling && !ceiling->direction)
+        ceiling->direction = ceiling->olddirection;
+      continue;
+    }
+
+    rtn = true;
+    ceiling = Z_CallocLevSpec(sizeof(*ceiling));
+    P_AddThinker (&ceiling->thinker);
+    sec->ceilingdata = ceiling;
+    ceiling->thinker.function = T_MoveCeiling;
+    ceiling->sector = sec;
+    ceiling->type = type;
+    ceiling->direction = type == raiseToHighest ? 1 : -1;
+    ceiling->speed = type == fastCrushAndRaise ? CEILSPEED * 2 : CEILSPEED;
+    ceiling->topheight = type == raiseToHighest ? P_FindHighestCeilingSurrounding(sec) : sec->ceilingheight;
+    ceiling->bottomheight = sec->floorheight + 8*FRACUNIT;
+  }
+  return rtn;
+}
+
+void EV_CeilingCrushStop(const line_t __far* line)
+{
+  int16_t secnum = -1;
+
+  while ((secnum = P_FindSectorFromLineTag(line,secnum)) >= 0)
+  {
+    ceiling_t __far* ceiling = _g_sectors[secnum].ceilingdata;
+
+    if (ceiling && ceiling->thinker.function == T_MoveCeiling && ceiling->direction)
+    {
+      ceiling->olddirection = ceiling->direction;
+      ceiling->direction = 0;
+    }
+  }
 }
 
 
@@ -533,6 +689,54 @@ boolean EV_DoFloor(const line_t __far* line, floor_e floortype)
         floor->sector = sec;
         floor->speed = FLOORSPEED;
         floor->floordestheight = P_FindNextHighestFloor(sec);
+        break;
+
+      case raiseFloorCrush:
+        floor->direction = 1;
+        floor->sector = sec;
+        floor->speed = FLOORSPEED;
+        floor->floordestheight = P_FindLowestCeilingSurrounding(sec);
+        if (floor->floordestheight > sec->ceilingheight)
+          floor->floordestheight = sec->ceilingheight;
+        floor->floordestheight -= 8*FRACUNIT;
+        break;
+
+      case raiseFloor24AndChange:
+        sec->floorpic = LN_FRONTSECTOR(line)->floorpic;
+        sec->special  = LN_FRONTSECTOR(line)->special;
+        // fall through
+      case raiseFloor24:
+        floor->direction = 1;
+        floor->sector = sec;
+        floor->speed = FLOORSPEED;
+        floor->floordestheight = sec->floorheight + 24*FRACUNIT;
+        break;
+
+      case raiseToTexture:
+        floor->direction = 1;
+        floor->sector = sec;
+        floor->speed = FLOORSPEED;
+        floor->floordestheight = sec->floorheight + ((fixed_t)P_FindShortestLowerTexture(sec) << FRACBITS);
+        break;
+
+      case lowerAndChange:
+        floor->direction = -1;
+        floor->sector = sec;
+        floor->speed = FLOORSPEED;
+        floor->floordestheight = P_FindLowestFloorSurrounding(sec);
+        floor->texture = sec->floorpic;
+        floor->newspecial = sec->special;
+
+        for (int16_t i = 0; i < sec->linecount; i++)
+        {
+          sector_t __far* other = getNextSector(sec->lines[i], sec);
+          if (other && other->floorheight == floor->floordestheight)
+          {
+            floor->texture = other->floorpic;
+            floor->newspecial = other->special;
+            break;
+          }
+        }
         break;
 
       default:

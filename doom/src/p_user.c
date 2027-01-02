@@ -317,6 +317,7 @@ static void P_PlayerInSpecialSector (player_t* player)
             P_DamageMobj (player->mo, NULL, NULL, 5);
         break;
 
+      case 4:
       case 16:
         // 10/20 unit damage per 31 ticks
         if (!player->powers[pw_ironfeet]
@@ -412,12 +413,7 @@ void P_PlayerThink (player_t* player)
     // killough 2/8/98, 3/22/98 -- end of weapon selection changes
 
     if (player->weaponowned[newweapon] && newweapon != player->readyweapon)
-
-      // Do not go to plasma or BFG,
-      //  even if cheated.
-
-      if (newweapon != wp_plasma && newweapon != wp_bfg)
-        player->pendingweapon = newweapon;
+      player->pendingweapon = newweapon;
     }
 
   // check for use

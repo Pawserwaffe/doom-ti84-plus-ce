@@ -9,6 +9,7 @@ void F_DrawSimple(uint8_t *dest, const uint8_t *cmap, const uint8_t *src, uint16
 extern void (*wall_drawer)(uint8_t *dest, const uint8_t *cmap, const uint8_t *src, uint16_t frac, uint16_t step, uint8_t count);
 extern uint8_t simplewalls; /* 1: high detail draws walls with half the columns, and half the texels in each */
 void F_DrawFlat(uint8_t *dest, uint8_t color, uint8_t count);
+void F_Unpack(uint8_t *dest, const uint8_t *src, const uint8_t *colors, uint8_t skip, uint8_t count); /* wall.s */
 
 uint16_t F_FracStep(uint32_t scale);
 int16_t F_MulHigh(int16_t a, uint32_t b);

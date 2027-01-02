@@ -4,7 +4,7 @@ Back up your calculator first. The installer writes straight to flash and has on
 
 ## Requirements
 
-- About 1.8 MB of free archive (<kbd>2nd</kbd> <kbd>+</kbd> <kbd>2</kbd>, `ARC FREE`)
+- About 1.6 MB of free archive (<kbd>2nd</kbd> <kbd>+</kbd> <kbd>2</kbd>, `ARC FREE`)
 - [arTIfiCE](https://yvantt.github.io/arTIfiCE/) (not needed on OS 5.4 and older)
 - [TI Connect CE](https://education.ti.com)
 - [Python 3](https://www.python.org/downloads/)
@@ -18,7 +18,7 @@ Open a terminal in the extracted folder and run:
 python doom/tools/get_levels.py
 ```
 
-This downloads shareware Doom 1.9 (from Debian) and a few pictures from [jWadUtil](https://github.com/FrenkelS/jWadUtil), and creates `DOOMD0.8xv` to `DOOMD23.8xv` in `levels`.
+This downloads shareware Doom 1.9 (from Debian) and a few pictures from [jWadUtil](https://github.com/FrenkelS/jWadUtil), and creates `DOOMD0.8xv` to `DOOMD19.8xv` in `levels`.
 
 To use files you already have:
 
@@ -38,7 +38,7 @@ Don't send the level files yet. The installer needs the space.
 
 ## 3. Send the level files
 
-Send all 24 files in `levels` to the archive the same way, then check that they are all in the calculator's file list. If one is missing, send it again.
+Send all 20 files in `levels` to the archive the same way, then check that they are all in the calculator's file list. If one is missing, send it again.
 
 Start `DOOMCE` from the <kbd>apps</kbd> menu.
 
@@ -80,11 +80,13 @@ The save is only written to the archive when you quit with <kbd>clear</kbd> or Q
 
 ## Updating
 
-Delete `DOOMCE` and repeat step 2. This takes about 430 kB of free archive. If you don't have it, delete a few `DOOMD` files and send them again afterwards. Your save is in `DOOMSAV`.
+Version 1.0 had other level files: delete all the `DOOMD` files and `DOOMCE`, and repeat steps 1 to 3.
+
+Otherwise, delete `DOOMCE` and repeat step 2. This takes about 460 kB of free archive. If you don't have it, delete a few `DOOMD` files and send them again afterwards. Your save is in `DOOMSAV`.
 
 ## Uninstalling
 
-Delete `DOOMCE`, `DOOMD0` to `DOOMD23` and `DOOMSAV`.
+Delete `DOOMCE`, `DOOMD0` to `DOOMD19` and `DOOMSAV`.
 
 ## Building
 

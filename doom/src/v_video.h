@@ -51,6 +51,8 @@
 void V_DrawBackground(int16_t backgroundnum);
 
 void V_DrawRaw(int16_t num, uint16_t offset);
+void V_DrawPacked(int16_t num);
+void V_DrawPackedPair(int16_t left, int16_t right, uint8_t x);
 void V_DrawRawFullScreen(int16_t num);
 
 // V_DrawNumPatchScaled - Draws the patch from lump num

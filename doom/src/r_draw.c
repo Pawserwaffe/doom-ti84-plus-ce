@@ -774,7 +774,7 @@ static void R_DrawMaskedColumn(R_DrawColumn_f colfunc, draw_column_vars_t *dcvar
         // killough 3/2/98, 3/27/98: Failsafe against overflow/crash:
         if (yl <= yh && yh < VIEWWINDOWHEIGHT)
         {
-            dcvars->source =  (const byte __far*)column + 3;
+            dcvars->source =  POST_PIXELS(column);
 
             dcvars->texturemid = basetexturemid - (((int32_t)column->topdelta)<<FRACBITS);
 
@@ -786,7 +786,7 @@ static void R_DrawMaskedColumn(R_DrawColumn_f colfunc, draw_column_vars_t *dcvar
             colfunc (dcvars);
         }
 
-        column = (const column_t __far*)((const byte __far*)column + column->length + 4);
+        column = colfunc == R_DrawColumnWall ? NEXT_WALL_POST(column) : NEXT_POST(column);
     }
 
     dcvars->texturemid = basetexturemid;
@@ -869,7 +869,7 @@ static void R_DrawVisSprite(const vissprite_t *vis)
 
     while (dcvars.x < VIEWWINDOWWIDTH)
     {
-        const column_t __far* column = (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[frac >> FRACBITS]);
+        const column_t __far* column = SPRITE_COLUMN(patch, frac >> FRACBITS);
         R_DrawMaskedColumn(R_DrawFuzzColumn, &dcvars, column); // shadow draw
 
         frac += vis->xiscale;
@@ -932,8 +932,8 @@ void R_RenderMaskedSegRange(const drawseg_t *ds, int16_t x1, int16_t x2)
 
 	curline = ds->curline;  // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
 
-	frontsector = &_g_sectors[curline->frontsectornum];
-	backsector  = &_g_sectors[curline->backsectornum];
+	frontsector = &_g_sectors[SEG_FRONTSECTOR(curline)];
+	backsector  = &_g_sectors[SEG_BACKSECTOR(curline)];
 
 	int16_t texnum = texturetranslation[_g_sides[curline->sidenum].midtexture];
 
@@ -947,7 +947,7 @@ void R_RenderMaskedSegRange(const drawseg_t *ds, int16_t x1, int16_t x2)
 	mceilingclip     = ds->sprtopclip;
 
 	// find positioning
-	if (_g_lines[curline->linenum].flags & ML_DONTPEGBOTTOM)
+	if (SEG_LINE(curline)->flags & ML_DONTPEGBOTTOM)
 	{
 		dcvars.texturemid = frontsector->floorheight > backsector->floorheight ? frontsector->floorheight : backsector->floorheight;
 		dcvars.texturemid = dcvars.texturemid + ((int32_t)textureheight[texnum] << FRACBITS) - viewz;
@@ -985,7 +985,7 @@ void R_RenderMaskedSegRange(const drawseg_t *ds, int16_t x1, int16_t x2)
 			dcvars.fracstep = F_FracStep(spryscale);
 
 			// draw the texture
-			const column_t __far* column = (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[xc]);
+			const column_t __far* column = WALL_COLUMN(patch, xc);
 
 			R_DrawMaskedColumn(R_DrawColumnWall, &dcvars, column);
 			maskedtexturecol[dcvars.x] = SHRT_MAX; // dropoff overflow
@@ -1295,16 +1295,19 @@ _Static_assert(offsetof(mobj_t, x) == 9 && offsetof(mobj_t, z) == 17 && offsetof
 #if defined FLAT_WALL
 #define R_DrawSegTextureColumn(w,x,y,z) R_DrawColumnFlat(x,z)
 #else
-static void R_DrawColumnInCache(const column_t __far* patch, byte* cache, int16_t originy, int16_t cacheheight)
+// 'colors' is NULL if each byte is a pixel, else each has 2 pixels, the upper bits first
+static void R_DrawColumnInCache(const column_t __far* patch, const byte __far* colors, byte* cache, int16_t originy, int16_t cacheheight)
 {
     while (patch->topdelta != 0xff)
     {
-        const byte __far* source = (const byte __far*)patch + 3;
+        const byte __far* source = POST_PIXELS(patch);
         int16_t count = patch->length;
+        uint8_t skip = 0;
         int16_t position = originy + patch->topdelta;
 
         if (position < 0)
         {
+            skip = -position;
             count += position;
             position = 0;
         }
@@ -1313,9 +1316,14 @@ static void R_DrawColumnInCache(const column_t __far* patch, byte* cache, int16_
             count = cacheheight - position;
 
         if (count > 0)
-            _fmemcpy(cache + position, source, count);
+        {
+            if (colors)
+                F_Unpack(cache + position, source, colors, skip, count);
+            else
+                _fmemcpy(cache + position, source, count);
+        }
 
-        patch = (const column_t __far*)((const byte __far*)patch + patch->length + 4);
+        patch = colors ? (const column_t __far*)(source + (patch->length + 1) / 2) : NEXT_WALL_POST(patch);
     }
 }
 
@@ -1398,15 +1406,23 @@ static const byte __far* R_ComposeColumn(const int16_t texture, const texture_t 
 
             if (xc < x2)
             {
-                const column_t __far* patchcol = (const column_t __far*)((const byte __far*)realpatch + (uint16_t)realpatch->columnofs[xc - x1]);
+                const column_t __far* patchcol = WALL_COLUMN(realpatch, xc - x1);
 
-                R_DrawColumnInCache (patchcol, tmpCache, patch->originy, tex->height);
+                R_DrawColumnInCache (patchcol, PACKED_COLORS(realpatch) ? (const byte __far*)realpatch + PACKED_COLORS(realpatch) : NULL,
+                    tmpCache, patch->originy, tex->height);
             }
             Z_ChangeTagToCache(realpatch);
         } while(++i < patchcount);
 
         //Block copy will drop low 2 bits of len.
         _fmemcpy(colcache, tmpCache, (tex->height + 3) & ~3);
+        if (tex->height < 128)
+        {
+            // a higher wall shows the texture again, not what was in the cache before
+            for (uint8_t y = tex->height; y < 128; y += tex->height)
+                _fmemcpy(colcache + y, tmpCache, tex->height < 128 - y ? tex->height : 128 - y);
+            colcache[tex->height] = tmpCache[tex->height - 1]; // see NEXT_WALL_POST
+        }
 
         columnCacheEntries[cachekey] = CACHE_ENTRY(xc, texture);
     }
@@ -1429,7 +1445,7 @@ typedef struct
 {
 	int16_t texture; // 0 if there is none
 	const texture_t __far* tex;
-	const byte __far* patch; // 3 bytes into the patch if the texture is just that, else NULL
+	const byte __far* patch; // 2 bytes into the patch if the texture is just that, else NULL
 	uint16_t widthmask;
 	uint16_t mid; // texture position at the center of the screen
 	uint24_t lastcolumn;
@@ -1523,7 +1539,7 @@ const byte __far* R_TierSource(tier_t *tier)
 		lastpatch.width   = patch->patch_width;
 		lastpatch.patch   = W_GetLumpByNum(patch->patch_num);
 	}
-	return (const byte __far*)lastpatch.patch + (uint16_t)lastpatch.patch->columnofs[x] + 3;
+	return POST_PIXELS(WALL_COLUMN(lastpatch.patch, x));
 }
 
 
@@ -1543,7 +1559,7 @@ void R_SetTierTexture(tier_t *tier, int16_t texture)
 {
 	const texture_t __far* tex = R_GetTexture(texture);
 	tier->tex = tex;
-	tier->patch = tex->patchcount == 1 && !tex->overlapped ? (const byte __far*)W_GetLumpByNum(tex->patches[0].patch_num) + 3 : NULL;
+	tier->patch = tex->patchcount == 1 && !tex->overlapped ? (const byte __far*)W_GetLumpByNum(tex->patches[0].patch_num) + 2 : NULL;
 	tier->widthmask = tex->widthmask;
 	tier->lastcolumn = NO_COLUMN;
 }

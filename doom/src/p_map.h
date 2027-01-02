@@ -67,4 +67,6 @@ void    P_CreateSecNodeList(mobj_t __far*);
 
 void	P_MapEnd(void);
 
+extern mobj_t __far* shootthing;
+
 #endif // __P_MAP__

@@ -587,8 +587,10 @@ void G_SecretExitLevel (void)
 
 
 // DOOM Par Times
-static const uint8_t pars[10] = {
-    0,30,75,120,90,165,180,180,30,165
+static const int16_t pars[][10] = {
+    {0,30,75,120,90,165,180,180,30,165},
+    {0,90,90,90,120,90,360,240,30,170},
+    {0,90,45,90,150,90,90,165,30,135}
 };
 
 
@@ -618,7 +620,7 @@ static void G_DoCompleted (void)
         if (_g_gamemap == 9)
         {
             // returning from secret level
-            _g_wminfo.next = 3;
+            _g_wminfo.next = _g_gameepisode == 1 ? 3 : _g_gameepisode == 2 ? 5 : 6;
         }
         else
            _g_wminfo.next = _g_gamemap;          // go to next level
@@ -627,7 +629,7 @@ static void G_DoCompleted (void)
     _g_wminfo.maxitems = _g_totalitems;
     _g_wminfo.maxsecret = _g_totalsecret;
 
-    _g_wminfo.partime = TICRATE*pars[_g_gamemap];
+    _g_wminfo.partime = TICRATE*pars[_g_gameepisode - 1][_g_gamemap];
 
 
     _g_wminfo.plyr[0].skills = _g_player.killcount;
@@ -649,7 +651,7 @@ static void G_DoCompleted (void)
     // print "FINISHED: <mapname>" when the player exits the current map
     if (nodrawers && (_g_demoplayback || _g_timingdemo))
     {
-        printf("FINISHED: E1M%d\n", _g_gamemap);
+        printf("FINISHED: E%dM%d\n", _g_gameepisode, _g_gamemap);
     }
 
     WI_Start (&_g_wminfo);

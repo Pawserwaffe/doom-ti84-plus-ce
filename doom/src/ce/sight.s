@@ -449,7 +449,9 @@ leaf:
 line_loop:
 	ld	hl, 0
 	ld	l, (ix + SEG_LINE)
-	ld	h, (ix + SEG_LINE + 1)
+	ld	a, (ix + SEG_LINE + 1)
+	and	a, 0x3f			; the rest is bit 8 of the sector numbers
+	ld	h, a
 	add	hl, hl
 	add	hl, hl
 	ex	de, hl
@@ -471,7 +473,7 @@ line_loop:
 	jr	z, skip_line
 	ld	(iy + LINE_VALIDCOUNT), e
 	ld	(iy + LINE_VALIDCOUNT + 1), d
-	; shortcut: assumes that the map is less than 32768 units wide and high, true for Episode 1
+	; shortcut: assumes that the map is less than 32768 units wide and high, true for Episodes 1 and 2
 	outside	LINE_BBOX + 4, RIGHT
 	sbc.s	hl, de
 	jr	z, 1f
@@ -529,12 +531,20 @@ sight_line:
 	mlt	hl
 	ld	de, (__g_sectors)
 	add	hl, de
-	push	hl
+	bit	6, (ix + SEG_LINE + 1)		; bit 8 of the sector number
+	jr	z, 1f
+	ld	bc, 256 * 52
+	add	hl, bc
+1:	push	hl
 	ld	h, (ix + SEG_BACKSECTOR)
 	ld	l, 52
 	mlt	hl
 	add	hl, de
-	push	hl
+	bit	7, (ix + SEG_LINE + 1)
+	jr	z, 1f
+	ld	bc, 256 * 52
+	add	hl, bc
+1:	push	hl
 	pop	iy
 	ld	bc, (iy + FLOOR)
 	ld	de, (iy + CEILING)

@@ -664,8 +664,7 @@ sprite_column:
 	ld	hl, 0
 	ld	l, (ix + FRAC + 2)
 	ld	h, (ix + FRAC + 3)
-	add	hl, hl
-	add	hl, hl
+	res	0, l				; columnofs[column / 2]
 	ld	de, (patch)
 	add	hl, de
 	ld	bc, PATCH_COLUMNOFS
@@ -710,7 +709,7 @@ first_post:
 	ld	c, b
 	dec	c
 	ld	b, a
-	lea	hl, iy + 3
+	lea	hl, iy + 2
 	ld	(ix + SOURCE), hl
 	ld	a, (iy + 0)			; mid - (topdelta << 9)
 	add	a, a
@@ -720,14 +719,61 @@ first_post:
 	ld	(ix + MID + 1), a
 	ld	a, (ix + MIDBASE)
 	ld	(ix + MID), a
-	push	iy
+	ld	a, c				; leave out the last rows that are past the last pixel:
+	add	a, b				; mid + (row - VIEWHEIGHT / 2) * step, as in F_DrawPart
+	dec	a
+	sub	a, VIEWHEIGHT / 2
+	ld	h, a
+	ld	l, (ix + FRACSTEP)
+	mlt	hl
+	ld	d, a
+	ld	e, (ix + FRACSTEP + 1)
+	mlt	de
+	ld	a, h
+	jr	nc, 1f
+	sub	a, (ix + FRACSTEP)
+1:	add	a, e
+	ld	h, a
+	ld	de, (ix + MID)
+	add.s	hl, de
+	ld	de, (ix + FRACSTEP)
+3:	ld	a, h
+	srl	a
+	cp	a, (iy + 1)
+	jr	c, 1f
+	sbc.s	hl, de
+	djnz	3b
+	jr	next_post
+1:	ld	a, b				; and the first rows that are before the first pixel
+	dec	a
+	ld	d, a
+	ld	e, (ix + FRACSTEP)
+	mlt	de
+	or	a, a
+	sbc.s	hl, de
+	ld	d, a
+	ld	e, (ix + FRACSTEP + 1)
+	mlt	de
+	ld	a, h
+	sub	a, e
+	ld	h, a
+	ld	de, (ix + FRACSTEP)
+3:	ld	a, h
+	srl	a
+	cp	a, (iy + 1)
+	jr	c, 1f
+	add.s	hl, de
+	inc	c
+	djnz	3b
+	jr	next_post
+1:	push	iy
 	lea	iy, ix + TIER
 	call	_F_DrawPart
 	pop	iy
 next_post:
-	ld	de, 4
+	ld	de, 2
 	add	iy, de
-	ld	e, (iy + 1 - 4)
+	ld	e, (iy + 1 - 2)
 	add	iy, de
 	jp	post
 

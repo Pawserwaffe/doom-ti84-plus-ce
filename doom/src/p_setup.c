@@ -355,9 +355,9 @@ static void P_LoadLineDefs (int16_t lump)
 typedef PACKEDATTR_PRE struct {
   int16_t textureoffset;
   uint8_t rowoffset;
-   int8_t toptexture;
-   int8_t bottomtexture;
-   int8_t midtexture;
+  uint8_t toptexture;
+  uint8_t bottomtexture;
+  uint8_t midtexture;
   uint8_t sector;  // Front sector, towards viewer.
 } PACKEDATTR_POST mapsidedef_t;
 
@@ -375,6 +375,10 @@ static void P_LoadSideDefs (int16_t lump)
 
     const mapsidedef_t __far* data = W_GetLumpByNum(lump);
 
+    // With more than 256 sectors the sides are in the order of their sectors, so a lower number means that 256 was passed.
+    sector_t __far* sectors = _g_sectors;
+    uint8_t previous = 0;
+
     for (int16_t i = 0; i < numsides; i++)
     {
         const mapsidedef_t __far* msd = data + i;
@@ -382,7 +386,10 @@ static void P_LoadSideDefs (int16_t lump)
 
         sd->textureoffset = msd->textureoffset;
         sd->rowoffset     = msd->rowoffset;
-        sd->sector        = &_g_sectors[msd->sector];
+        if (_g_numsectors > 256 && msd->sector < previous)
+            sectors += 256;
+        previous = msd->sector;
+        sd->sector        = &sectors[msd->sector];
         sd->midtexture    = msd->midtexture;
         sd->toptexture    = msd->toptexture;
         sd->bottomtexture = msd->bottomtexture;
@@ -564,6 +571,8 @@ void P_SetupLevel(int16_t map)
     // Initial height of PointOfView will be set by player think.
     _g_player.viewz = 1;
 
+    noisesector = NULL;
+
     // Make sure all sounds are stopped before Z_FreeTags.
     S_Start();
 
@@ -575,7 +584,7 @@ void P_SetupLevel(int16_t map)
     _g_totallive = 0;
 
     // find map name
-    sprintf(lumpname, "E1M%d", map);   // killough 1/24/98: simplify
+    sprintf(lumpname, "E%dM%d", _g_gameepisode, map);   // killough 1/24/98: simplify
 
     lumpnum = W_GetNumForName(lumpname);
 

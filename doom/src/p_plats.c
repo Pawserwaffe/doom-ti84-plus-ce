@@ -77,10 +77,10 @@ void T_PlatRaise(plat_t __far* plat)
   switch(plat->status)
   {
     case up: // plat moving up
-      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->high,1);
+      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->high,false,1);
 
       // if a pure raise type, make the plat moving sound
-      if (plat->type == raiseToNearestAndChange)
+      if (plat->type == raiseToNearestAndChange || plat->type == raiseAndChange)
       {
         if (!((int16_t)_g_leveltime&7))
           S_StartSound2(&plat->sector->soundorg, sfx_stnmov);
@@ -108,6 +108,7 @@ void T_PlatRaise(plat_t __far* plat)
           {
             case downWaitUpStay:
             case raiseToNearestAndChange:
+            case raiseAndChange:
               P_RemoveActivePlat(plat);     // killough
             default:
               break;
@@ -117,7 +118,7 @@ void T_PlatRaise(plat_t __far* plat)
       break;
 
     case down: // plat moving down
-      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->low,-1);
+      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->low,false,-1);
 
       // handle reaching end of down stroke
       if (res == pastdest)
@@ -134,6 +135,7 @@ void T_PlatRaise(plat_t __far* plat)
           switch(plat->type)
           {
             case raiseToNearestAndChange:
+            case raiseAndChange:
               P_RemoveActivePlat(plat);
             default:
               break;
@@ -153,6 +155,9 @@ void T_PlatRaise(plat_t __far* plat)
         // make plat start sound
         S_StartSound2(&plat->sector->soundorg,sfx_pstart);
       }
+      break;
+
+    case in_stasis:
       break;
   }
 }
@@ -183,6 +188,14 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
   while ((secnum = P_FindSectorFromLineTag(line,secnum)) >= 0)
   {
     sec = &_g_sectors[secnum];
+
+    // restart a lift that was stopped
+    if (type == perpetualRaise && sec->floordata != NULL)
+    {
+      plat = sec->floordata;
+      if (plat->thinker.function == T_PlatRaise && plat->status == in_stasis)
+        plat->status = plat->oldstatus;
+    }
 
     // don't start a second floor function if already moving
     if (sec->floordata != NULL) // multiple thinkers
@@ -219,6 +232,33 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
         S_StartSound2(&sec->soundorg,sfx_stnmov);
         break;
 
+      case raiseAndChange:
+        plat->speed = PLATSPEED/2;
+        sec->floorpic = _g_sides[line->sidenum[0]].sector->floorpic;
+        plat->high = sec->floorheight + 32*FRACUNIT;
+        plat->wait = 0;
+        plat->status = up;
+
+        S_StartSound2(&sec->soundorg,sfx_stnmov);
+        break;
+
+      case perpetualRaise:
+        plat->speed = PLATSPEED;
+        plat->low = P_FindLowestFloorSurrounding(sec);
+
+        if (plat->low > sec->floorheight)
+          plat->low = sec->floorheight;
+
+        plat->high = P_FindHighestFloorSurrounding(sec);
+
+        if (plat->high < sec->floorheight)
+          plat->high = sec->floorheight;
+
+        plat->wait = 35*PLATWAIT;
+        plat->status = P_Random() & 1;
+        S_StartSound2(&sec->soundorg,sfx_pstart);
+        break;
+
       case downWaitUpStay:
         plat->speed = PLATSPEED * 4;
         plat->low = P_FindLowestFloorSurrounding(sec);
@@ -238,6 +278,27 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
     P_AddActivePlat(plat);  // add plat to list of active plats
   }
   return rtn;
+}
+
+//
+// EV_StopPlat()
+//
+// Stop the lifts with the same tag as the line, until perpetualRaise starts them again
+//
+void EV_StopPlat(const line_t __far* line)
+{
+  int16_t secnum = -1;
+
+  while ((secnum = P_FindSectorFromLineTag(line,secnum)) >= 0)
+  {
+    plat_t __far* plat = _g_sectors[secnum].floordata;
+
+    if (plat && plat->thinker.function == T_PlatRaise && plat->status != in_stasis)
+    {
+      plat->oldstatus = plat->status;
+      plat->status = in_stasis;
+    }
+  }
 }
 
 // The following were all rewritten by Lee Killough

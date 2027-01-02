@@ -243,11 +243,15 @@ typedef struct
     angle16_t angle;
 
     uint16_t sidenum;
-    uint16_t linenum;
+    uint16_t linenum;         // bits 14 and 15 are bit 8 of the front and back sector numbers
 
     uint8_t frontsectornum;
-    uint8_t backsectornum;
+    uint8_t backsectornum;    // 255 is none
 } seg_t;
+
+#define SEG_LINE(s)        (&_g_lines[(s)->linenum & 0x3fff])
+#define SEG_FRONTSECTOR(s) ((s)->frontsectornum | ((s)->linenum >> 14 & 1) << 8)
+#define SEG_BACKSECTOR(s)  ((s)->backsectornum | (s)->linenum >> 15 << 8)
 
 typedef char assertSegSize[sizeof(seg_t) == 18 ? 1 : -1];
 
@@ -281,9 +285,16 @@ typedef struct
     int16_t		height;
     int16_t		leftoffset;	// pixels to the left of origin
     int16_t		topoffset;	// pixels below the origin
-    int32_t		columnofs[8];	// only [width] used, upper word is always zero
-    // the [0] is &columnofs[width]
+    uint16_t	columnofs[8];	// one for every column that is stored, see tools/convert.py
 } patch_t;
+
+// Pictures of the menus, sprites and walls keep every, every 2nd and every 4th column.
+#define PATCH_COLUMN(patch, n) ((const column_t __far*)((const byte __far*)(patch) + (patch)->columnofs[n]))
+#define SPRITE_COLUMN(patch, x) PATCH_COLUMN(patch, (x) >> 1)
+#define WALL_COLUMN(patch, x)   PATCH_COLUMN(patch, (x) >> 2)
+
+// leftoffset of a wall with 2 pixels per byte: where its 16 colors are. 0 in the others.
+#define PACKED_COLORS(patch) ((patch)->leftoffset)
 
 
 // posts are runs of non masked source pixels
@@ -295,6 +306,12 @@ typedef struct
 
 // column_t is a list of 0 or more post_t, (byte)-1 terminated
 typedef post_t	column_t;
+
+#define POST_PIXELS(post) ((const byte __far*)(post) + 2)
+#define NEXT_POST(post)   ((const column_t __far*)((const byte __far*)(post) + (post)->length + 2))
+
+// The last pixel of a wall is there twice, because drawing may go 1 pixel too far.
+#define NEXT_WALL_POST(post) ((const column_t __far*)((const byte __far*)(post) + (post)->length + 3))
 
 
 //

@@ -31,6 +31,8 @@
 #include "v_video.h"
 #include "w_wad.h"
 
+#include "globdata.h"
+
 //
 // F_TextWrite
 //
@@ -44,8 +46,8 @@ void F_TextWrite(int32_t count)
 
 	// draw some of the text onto the screen
 	int16_t         cx = 10;
-	int16_t         cy = 10;
-	const char* ch = E1TEXT;
+	int16_t         cy = _g_gameepisode == 1 ? 10 : 4; // the texts of Episodes 2 and 3 are longer
+	const char* ch = ENDTEXT;
 
 	for ( ; count ; count-- )
 	{
@@ -56,7 +58,7 @@ void F_TextWrite(int32_t count)
 		if (c == '\n')
 		{
 			cx = 10;
-			cy += 11;
+			cy += _g_gameepisode == 1 ? 11 : 9;
 			continue;
 		}
 

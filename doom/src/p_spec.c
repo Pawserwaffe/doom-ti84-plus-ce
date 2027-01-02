@@ -65,7 +65,30 @@
 //
 // Animating textures and planes
 //
-static int16_t  animated_texture_basepic;
+typedef struct
+{
+	char name[9]; // the first texture, the others follow it
+	int8_t count;
+} animated_t;
+
+static const animated_t animated[] =
+{
+	{"SLADRIP1", 3},
+
+	// Episode 2
+	{"BLODGR1",  4},
+	{"BLODRIP1", 4},
+	{"FIREBLU1", 2},
+	{"FIRELAV3", 2},
+	{"FIREMAG1", 3},
+	{"FIREWALA", 3},
+	{"GSTFONT1", 3},
+	{"ROCKRED1", 3},
+};
+
+#define NUMANIMATED (sizeof(animated) / sizeof(animated[0]))
+
+static int16_t  animated_texture_basepic[NUMANIMATED]; // -1 if this episode does not have it
 
 //
 // P_InitPicAnims
@@ -80,8 +103,8 @@ static int16_t  animated_texture_basepic;
 //
 void P_InitPicAnims (void)
 {
-	animated_texture_basepic = R_CheckTextureNumForName ("SLADRIP1");
-	                           R_CheckTextureNumForName ("SLADRIP3");
+	for (uint8_t i = 0; i < NUMANIMATED; i++)
+		animated_texture_basepic[i] = R_CheckTextureNumForName(animated[i].name);
 }
 
 ///////////////////////////////////////////////////////////////
@@ -197,6 +220,24 @@ fixed_t P_FindLowestCeilingSurrounding(sector_t __far* sec)
 
 
 //
+// P_FindHighestCeilingSurrounding()
+//
+fixed_t P_FindHighestCeilingSurrounding(sector_t __far* sec)
+{
+  fixed_t height = -32000*FRACUNIT;
+
+  for (int16_t i = 0; i < sec->linecount; i++)
+  {
+    const sector_t __far* other = getNextSector(sec->lines[i], sec);
+
+    if (other && other->ceilingheight > height)
+      height = other->ceilingheight;
+  }
+  return height;
+}
+
+
+//
 // RETURN NEXT SECTOR # THAT LINE TAG REFERS TO
 //
 int16_t P_FindSectorFromLineTag(const line_t __far* line, int16_t start)
@@ -245,10 +286,12 @@ boolean P_CheckTag(const line_t __far* line)
 
     case 35:                // Lighting specials
 
-    case 97:                // Thing teleporters
+    case 39:                // Thing teleporters
+    case 97:
 
     case 11:                // Exits
     case 51:
+    case 52:
 
     case 48:                // Scrolling walls
       return true;   // zero tag allowed
@@ -283,10 +326,16 @@ boolean P_CheckTag(const line_t __far* line)
 
 static void P_UpdateAnimatedTexture(void)
 {
-	int16_t pic = animated_texture_basepic + ((_g_leveltime >> 3) % 3);
+	for (uint8_t i = 0; i < NUMANIMATED; i++)
+	{
+		int16_t base = animated_texture_basepic[i];
+		if (base < 0)
+			continue;
 
-	for (int16_t i = animated_texture_basepic; i < animated_texture_basepic + 3; i++)
-		texturetranslation[i] = pic;
+		int16_t pic = base + (_g_leveltime >> 3) % animated[i].count;
+		for (int8_t j = 0; j < animated[i].count; j++)
+			texturetranslation[base + j] = pic;
+	}
 }
 
 void P_UpdateSpecials (void)
@@ -371,6 +420,12 @@ void P_SpawnSpecials (void)
       case 3:
         // strobe slow
         P_SpawnStrobeFlash(sector,SLOWDARK,false);
+        break;
+
+      case 4:
+        // strobe fast/death slime
+        P_SpawnStrobeFlash(sector,FASTDARK,false);
+        sector->special = 4;
         break;
 
       case 8:

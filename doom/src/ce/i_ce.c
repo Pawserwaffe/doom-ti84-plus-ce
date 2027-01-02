@@ -24,6 +24,7 @@
 #include "i_sound.h"
 #include "i_system.h"
 #include "i_video.h"
+#include "w_wad.h"
 
 #define KBD_MODE (*(volatile uint8_t *)0xF50000)
 #define KBD_ROW  ((volatile uint16_t *)0xF50010)
@@ -66,7 +67,7 @@ static void I_Shutdown(void)
 }
 
 
-#define SAVED_NAME "DOOMSAV"
+#define SAVED_NAME (_g_gameepisode == 1 ? "DOOMSAV" : _g_gameepisode == 2 ? "DOOMSAV2" : "DOOMSAV3")
 
 boolean I_ReadSaved(void *data, uint16_t size)
 {

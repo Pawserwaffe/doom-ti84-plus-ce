@@ -16,7 +16,7 @@
 #include "i_system.h"
 #include "w_wad.h"
 
-#define MAXVARS 32
+#define MAXVARS 48
 
 typedef struct
 {
@@ -29,6 +29,8 @@ typedef struct
 static const uint8_t *vardata[MAXVARS];
 static const filelump_t *fileinfo;
 static int16_t numlumps;
+
+int8_t _g_gameepisode;
 
 
 static const uint8_t *W_FindVar(int16_t num)
@@ -51,7 +53,7 @@ static const uint8_t *W_FindVar(int16_t num)
 void W_Init(void)
 {
 	vardata[0] = W_FindVar(0);
-	if (vardata[0] == NULL || memcmp(vardata[0], "DM88", 4) != 0)
+	if (vardata[0] == NULL || memcmp(vardata[0], "DM89", 4) != 0)
 		I_Error("DOOMD0 is missing");
 
 	numlumps = *(const int16_t *)(vardata[0] + 4);
@@ -64,6 +66,10 @@ void W_Init(void)
 			I_Error("DOOMD0 is damaged");
 		if (vardata[var] == NULL && (vardata[var] = W_FindVar(var)) == NULL)
 			I_Error("DOOMD%d is missing", var);
+
+		const char *name = fileinfo[i].name;
+		if (name[0] == 'E' && name[2] == 'M' && name[4] == 0)
+			_g_gameepisode = name[1] - '0';
 	}
 }
 

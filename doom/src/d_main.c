@@ -194,7 +194,11 @@ static void D_Display (void)
             AM_Drawer();
 
         ST_doPaletteStuff();  // Do red-/gold-shifts from damage/items
-        ST_Drawer();
+
+        // CE: the whole status bar, if a wipe or menu may have been drawn over it
+        static boolean covered = true;
+        ST_Drawer(wipe || (covered && !_g_menuactive));
+        covered = _g_menuactive;
 
         HU_Drawer();
         PHASE(P_STATUS);

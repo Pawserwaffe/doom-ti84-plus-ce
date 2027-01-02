@@ -86,9 +86,9 @@ void R_DrawSky(draw_column_vars_t *dcvars)
 		xc >>= ANGLETOSKYSHIFT - FRACBITS;
 		xc &= skywidthmask;
 
-		const column_t __far* column = (const column_t __far*) ((const byte __far*)skypatch + (uint16_t)skypatch->columnofs[xc]);
+		const column_t __far* column = WALL_COLUMN(skypatch, xc);
 
-		dcvars->source = (const byte __far*)column + 3;
+		dcvars->source = POST_PIXELS(column);
 		R_DrawColumnWall(dcvars);
 	}
 }
@@ -143,9 +143,9 @@ void R_DrawSky(visplane_t __far* pl)
 			xc >>= ANGLETOSKYSHIFT - FRACBITS;
 			xc &= skywidthmask;
 
-			const column_t __far* column = (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[xc]);
+			const column_t __far* column = WALL_COLUMN(patch, xc);
 
-			dcvars.source = (const byte __far*)column + 3;
+			dcvars.source = POST_PIXELS(column);
 			R_DrawColumn(&dcvars);
 		}
 	}

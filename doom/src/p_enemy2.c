@@ -62,7 +62,20 @@ static boolean P_Move(mobj_t __far* actor)
   boolean try_ok = P_TryMove(actor, tryx, tryy);
 
   if (!try_ok)
-    {      // open any specials
+    {
+      if ((actor->flags & MF_FLOAT) && _g_floatok)
+        {
+          // must adjust height
+          if (actor->z < _g_tmfloorz)
+            actor->z += FLOATSPEED;
+          else
+            actor->z -= FLOATSPEED;
+
+          actor->flags |= MF_INFLOAT;
+          return true;
+        }
+
+      // open any specials
       if (!_g_numspechit)
         return false;
 
@@ -98,8 +111,11 @@ static boolean P_Move(mobj_t __far* actor)
       return good;
     }
 
+  actor->flags &= ~MF_INFLOAT;
+
   /* fall more slowly, under gravity */
-  actor->z = actor->floorz;
+  if (!(actor->flags & MF_FLOAT))
+    actor->z = actor->floorz;
 
   return true;
 }

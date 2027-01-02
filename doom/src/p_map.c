@@ -39,6 +39,7 @@
 #include "p_mobj.h"
 #include "p_maputl.h"
 #include "p_map.h"
+#include "g_game.h"
 #include "p_setup.h"
 #include "p_spec.h"
 #include "s_sound.h"
@@ -79,12 +80,14 @@ line_t __far* _g_spechit[4];
 
 int16_t _g_numspechit;
 
+boolean _g_floatok; // if the move would be ok at another height
+
 // Temporary holder for thing_sectorlist threads
 static msecnode_t __far* _s_sector_list;
 
 
 mobj_t __far*   _g_linetarget; // who got hit (or NULL)
-static mobj_t __far*   shootthing;
+mobj_t __far*   shootthing; // CE: also for p_maputl.c
 
 // Height if not aiming up or down
 static fixed_t   shootz;
@@ -330,6 +333,19 @@ static boolean PIT_CheckThing(mobj_t __far* thing)
   if (thing == tmthing)
     return true;
 
+  // check for skulls slamming into things
+
+  if (tmthing->flags & MF_SKULLFLY)
+    {
+      damage = ((P_Random()%8)+1)*mobjinfo[tmthing->type].damage;
+      P_DamageMobj (thing, tmthing, tmthing, damage);
+
+      tmthing->flags &= ~MF_SKULLFLY;
+      tmthing->momx = tmthing->momy = tmthing->momz = 0;
+      P_SetMobjState (tmthing, mobjinfo[tmthing->type].spawnstate);
+      return false;   // stop moving
+    }
+
   // missiles can hit other things
   // killough 8/10/98: bouncing non-solid things can hit other things too
 
@@ -496,6 +512,9 @@ static void P_CrossSpecialLine(line_t __far* line, int16_t side, mobj_t __far* t
       case MT_ROCKET:
       case MT_TROOPSHOT:
       case MT_BRUISERSHOT:
+      case MT_HEADSHOT:
+      case MT_PLASMA:
+      case MT_BFG:
         return;
 
       default: break;
@@ -508,8 +527,10 @@ static void P_CrossSpecialLine(line_t __far* line, int16_t side, mobj_t __far* t
     ok = false;
     switch(LN_SPECIAL(line))
     {
+      case 39:      // teleport trigger
       case 97:      // teleport retrigger
       case 88:      // plat down-wait-up-stay retrigger
+      case 10:      // plat down-wait-up-stay trigger
         ok = true;
         break;
     }
@@ -569,7 +590,126 @@ static void P_CrossSpecialLine(line_t __far* line, int16_t side, mobj_t __far* t
         LN_SPECIAL(line) = 0;
       break;
 
+    case 3:
+      // Close Door
+      if (EV_DoDoor(line,dclose))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 10:
+      // PlatDownWaitUp
+      if (EV_DoPlat(line,downWaitUpStay))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 13:
+      // Light Turn On 255
+      EV_LightTurnOn(line,255);
+      LN_SPECIAL(line) = 0;
+      break;
+
+    case 19:
+      // Lower Floor
+      if (EV_DoFloor(line,lowerFloor))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 30:
+      // Raise floor to shortest texture height on either side of lines
+      if (EV_DoFloor(line,raiseToTexture))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 37:
+      // LowerAndChange
+      if (EV_DoFloor(line,lowerAndChange))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 38:
+      // Lower Floor To Lowest
+      if (EV_DoFloor(line,lowerFloorToLowest))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 39:
+      // TELEPORT!
+      EV_Teleport( line, side, thing );
+      LN_SPECIAL(line) = 0;
+      break;
+
+    case 40:
+      // Raise Ceiling. The floor should also go down, but in Doom it never does.
+      if (EV_DoCeiling(line,raiseToHighest))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 44:
+      // Ceiling Crush
+      if (EV_DoCeiling(line,lowerAndCrush))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 52:
+      // EXIT!
+      G_ExitLevel();
+      break;
+
+    case 56:
+      // Raise Floor Crush
+      if (EV_DoFloor(line,raiseFloorCrush))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 58:
+      // Raise Floor 24
+      if (EV_DoFloor(line,raiseFloor24))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 59:
+      // Raise Floor 24 And Change
+      if (EV_DoFloor(line,raiseFloor24AndChange))
+        LN_SPECIAL(line) = 0;
+      break;
+
+    case 104:
+      // Turn lights off in sector(tag)
+      EV_TurnTagLightsOff(line);
+      LN_SPECIAL(line) = 0;
+      break;
+
       // Regular walk many retriggerable
+
+    case 73:
+      // Ceiling Crush and Raise
+      EV_DoCeiling(line,crushAndRaise);
+      break;
+
+    case 74:
+      // Ceiling Crush Stop
+      EV_CeilingCrushStop(line);
+      break;
+
+    case 75:
+      // Close Door
+      EV_DoDoor(line,dclose);
+      break;
+
+    case 77:
+      // Fast Ceiling Crush and Raise
+      EV_DoCeiling(line,fastCrushAndRaise);
+      break;
+
+    case 87:
+      // Perpetual Platform Raise
+      EV_DoPlat(line,perpetualRaise);
+      break;
+
+    case 89:
+      // Platform Stop
+      EV_StopPlat(line);
+      break;
 
     case 76:
       // Close Door 30
@@ -624,6 +764,8 @@ boolean P_TryMove(mobj_t __far* thing, fixed_t x, fixed_t y)
     fixed_t oldx;
     fixed_t oldy;
 
+    _g_floatok = false;
+
     if (!P_CheckPosition (thing, x, y))
         return false;   // solid wall or thing
 
@@ -632,13 +774,15 @@ boolean P_TryMove(mobj_t __far* thing, fixed_t x, fixed_t y)
         if (_g_tmceilingz - _g_tmfloorz < thing->height)
             return false;	// doesn't fit
 
+        _g_floatok = true;
+
         if (_g_tmceilingz - thing->z < thing->height)
             return false;	// mobj must lower itself to fit
 
         if (_g_tmfloorz - thing->z > 24*FRACUNIT )
             return false;	// too big a step up
 
-        if ( !(thing->flags & MF_DROPOFF)
+        if ( !(thing->flags & (MF_DROPOFF | MF_FLOAT))
              && _g_tmfloorz - _g_tmdropoffz > 24*FRACUNIT )
             return false;	// don't stand over a dropoff
     }
@@ -797,6 +941,12 @@ static void P_ShootSpecialLine(mobj_t __far* thing, line_t __far* line)
 
   switch(LN_SPECIAL(line))
   {
+    case 24:
+      // 24 G1 raise floor to highest adjacent
+      if (EV_DoFloor(line,raiseFloor))
+        P_ChangeSwitchTexture(line,false);
+      break;
+
     case 46:
       // 46 GR open door, stay open
       EV_DoDoor(line,dopen);
@@ -953,7 +1103,7 @@ fixed_t P_AimLineAttack(mobj_t __far* t1, angle_t angle, fixed_t distance)
   attackrange = distance;
   _g_linetarget  = NULL;
 
-  P_PathTraverse(t1->x,t1->y,x2,y2,PT_ADDLINES|PT_ADDTHINGS,PTR_AimTraverse);
+  P_PathTraverse(t1->x,t1->y,x2,y2,PT_ADDLINES|PT_ADDTHINGS|PT_AIM,PTR_AimTraverse);
 
   if (_g_linetarget)
     return aimslope;
@@ -1096,6 +1246,10 @@ static boolean PIT_RadiusAttack (mobj_t __far* thing)
    */
 
   if (!(thing->flags & MF_SHOOTABLE))
+    return true;
+
+  // Boss takes no damage from concussion.
+  if (thing->type == MT_CYBORG || thing->type == MT_SPIDER)
     return true;
 
   dx = D_abs(thing->x - bombspot->x);

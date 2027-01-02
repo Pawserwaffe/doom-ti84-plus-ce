@@ -43,6 +43,7 @@
 #include "i_system.h"
 #include "w_wad.h"
 #include "st_stuff.h"
+#include "i_video.h"
 #include "r_main.h"
 #include "am_map.h"
 #include "s_sound.h"
@@ -122,7 +123,7 @@ static int16_t tallnum[10];
 // 0-9, short, yellow (,different!) numbers
 static int16_t shortnum[10];
 
-static int16_t keys[NUMCARDS];
+static int16_t keys[NUMCARDS * 2];
 
 // face status patches
 static int16_t faces[ST_NUMFACES];
@@ -526,7 +527,7 @@ static void ST_updateWidgets(void)
     // update keycard multiple widgets
     for (i=0;i<3;i++)
     {
-        keyboxes[i] = _g_player.cards[i] ? i : -1;
+        keyboxes[i] = _g_player.cards[i] ? i + (_g_player.cards[i] - 1) * NUMCARDS : -1;
     }
 
     // refresh everything if this is him coming back to life
@@ -551,10 +552,22 @@ void ST_Ticker(void)
 // Passed a st_multicon_t widget
 // Returns nothing.
 //
-static void STlib_updateMultIcon(st_multicon_t* mi)
+static void STlib_updateMultIcon(st_multicon_t* mi, boolean all)
 {
     if(!mi->p)
         return;
+
+    if (!all)
+    {
+        if (mi->oldinum == *mi->inum)
+            return;
+
+        if (mi->oldinum != -1)
+        {
+            const patch_t *old = W_GetLumpByNum(mi->p[mi->oldinum]);
+            V_RestoreStatusBar(statusbarnum, mi->x - old->leftoffset, mi->y - old->topoffset, old->width, old->height);
+        }
+    }
 
     if (*mi->inum != -1)  // killough 2/16/98: redraw only if != -1
 		V_DrawNumPatchNotScaled(mi->x, mi->y, mi->p[*mi->inum]);
@@ -576,8 +589,18 @@ static void STlib_updateMultIcon(st_multicon_t* mi)
  * jff 2/16/98 add color translation to digit output
  * cphipps 10/99 - const pointer to colour trans table, made function static
  */
-static void STlib_drawNum(st_number_t* n)
+static void STlib_drawNum(st_number_t* n, boolean all)
 {
+  const patch_t *digit = W_GetLumpByNum(n->p[0]);
+  const int16_t w = digit->width;
+
+  if (!all)
+  {
+    if (n->oldnum == *n->num)
+      return;
+
+    V_RestoreStatusBar(statusbarnum, n->x - w * n->width, n->y - digit->topoffset, w * n->width, digit->height);
+  }
 
   int16_t   numdigits = n->width;
   int16_t   num = *n->num;
@@ -597,7 +620,6 @@ static void STlib_drawNum(st_number_t* n)
   if (num == largeammo)
     return;
 
-  const int16_t   w = V_NumPatchWidth(n->p[0]);
   int16_t   x = n->x;
 
   // in the special case of 0, you draw 0
@@ -614,27 +636,28 @@ static void STlib_drawNum(st_number_t* n)
 }
 
 
-static void ST_drawWidgets(void)
+// Draws what has changed since the last time, or everything.
+static void ST_drawWidgets(boolean all)
 {
-    STlib_drawNum(&w_ready);
+    STlib_drawNum(&w_ready, all);
 	
 	// Restore the ammo numbers for backpack stats I guess, etc ~Kippykip
 	for (int8_t i = 0; i < NUMAMMO; i++)
     {
-		STlib_drawNum(&w_ammo[i]);
-		STlib_drawNum(&w_maxammo[i]);
+		STlib_drawNum(&w_ammo[i], all);
+		STlib_drawNum(&w_maxammo[i], all);
     }
 
-    STlib_drawNum(&st_health);
-    STlib_drawNum(&st_armor);
+    STlib_drawNum(&st_health, all);
+    STlib_drawNum(&st_armor, all);
 
-    STlib_updateMultIcon(&w_faces);
+    STlib_updateMultIcon(&w_faces, all);
 
     for (int8_t i = 0; i < 3 ;i++)
-        STlib_updateMultIcon(&w_keyboxes[i]);
+        STlib_updateMultIcon(&w_keyboxes[i], all);
 
     for (int8_t i = 0; i < 6; i++)
-        STlib_updateMultIcon(&w_arms[i]);
+        STlib_updateMultIcon(&w_arms[i], all);
 }
 
 
@@ -645,55 +668,17 @@ static void ST_refreshBackground(void)
 }
 
 
-void ST_doRefresh(void)
+// Draws the status bar, or what has changed of it.
+void ST_doRefresh(boolean all)
 {
 #if !defined DISABLE_STATUS_BAR
   // draw status bar background to off-screen buff
-  ST_refreshBackground();
+  if (all)
+    ST_refreshBackground();
 
   // and refresh all widgets
-  ST_drawWidgets();
+  ST_drawWidgets(all);
 #endif
-}
-
-boolean ST_NeedUpdate(void)
-{
-	// ready weapon ammo
-	if(w_ready.oldnum != *w_ready.num)
-        return true;
-	
-    if(st_health.oldnum != *st_health.num)
-        return true;
-
-    if(st_armor.oldnum != *st_armor.num)
-        return true;
-
-    if(w_faces.oldinum != *w_faces.inum)
-        return true;
-	
-	// ammo
-    for(int8_t i=0; i<NUMAMMO; i++)
-    {
-        if(w_ammo[i].oldnum != *w_ammo[i].num)
-            return true;
-		if(w_maxammo[i].oldnum != *w_maxammo[i].num)
-            return true;
-    }
-
-    // weapons owned
-    for(int8_t i=0; i<6; i++)
-    {
-        if(w_arms[i].oldinum != *w_arms[i].inum)
-            return true;
-    }
-
-    for(int8_t i = 0; i < 3; i++)
-    {
-        if(w_keyboxes[i].oldinum != *w_keyboxes[i].inum)
-            return true;
-    }
-
-    return false;
 }
 
 
@@ -720,7 +705,7 @@ static void ST_loadData(void)
     }
 
     // key cards
-    for (i=0;i<NUMCARDS;i++)
+    for (i=0;i<(_g_gameepisode == 1 ? NUMCARDS : NUMCARDS * 2);i++) // no skulls in Episode 1
     {
         sprintf(namebuf, "STKEYS%d", i);
         keys[i] = W_GetNumForName(namebuf);

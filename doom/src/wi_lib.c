@@ -29,6 +29,8 @@
 #include "w_wad.h"
 #include "wi_lib.h"
 
+#include "globdata.h"
+
 
 // GLOBAL LOCATIONS
 #define WI_TITLEY      2
@@ -244,8 +246,9 @@ typedef struct
 
 #define NUMMAPS     9
 
-static const point_t lnodes[NUMMAPS] =
+static const point_t lnodes[][NUMMAPS] =
 {
+  {
     { 185, 164 }, // location of level 1
     { 148, 143 }, // location of level 2
     {  69, 122 }, // location of level 3
@@ -255,16 +258,41 @@ static const point_t lnodes[NUMMAPS] =
     {  71,  56 }, // location of level 7
     { 135,  29 }, // location of level 8
     {  71,  24 }  // location of level 9
+  },
+  { // Episode 2
+    { 254,  25 },
+    {  97,  50 },
+    { 188,  64 },
+    { 128,  78 },
+    { 214,  92 },
+    { 133, 130 },
+    { 208, 136 },
+    { 148, 140 },
+    { 235, 158 }
+  },
+  { // Episode 3
+    { 156, 168 },
+    {  48, 154 },
+    { 174,  95 },
+    { 265,  75 },
+    { 130,  48 },
+    { 279,  23 },
+    { 198,  48 },
+    { 140,  25 },
+    { 281, 136 }
+  }
 };
 
 
 void WI_drawSplat(int16_t i)
 {
-	V_DrawNamePatchScaled(lnodes[i].x, lnodes[i].y, splat);
+	V_DrawNamePatchScaled(lnodes[_g_gameepisode - 1][i].x, lnodes[_g_gameepisode - 1][i].y, splat);
 }
 
 
 void WI_drawYouAreHere(int16_t i)
 {
-	V_DrawNamePatchScaled(lnodes[i].x, lnodes[i].y, yah);
+	int16_t x = lnodes[_g_gameepisode - 1][i].x;
+	// 62 is the width; only Episode 3 has maps this far to the right
+	V_DrawNamePatchScaled(x, lnodes[_g_gameepisode - 1][i].y, x + 62 > 320 ? "WIURH1" : yah);
 }

@@ -161,6 +161,12 @@ static inline fixed_t CONSTFUNC FixedDiv(fixed_t a, fixed_t b)
 		b = -b;
 	}
 
+	if (b >= 0x40000000) // CE: shifting would overflow: shots hit walls that are far away in big rooms
+	{
+		a >>= 1;
+		b >>= 1;
+	}
+
 	if (a < b && b < 0x40000000)
 		return F_DivFraction(a, b); // CE
 
@@ -410,22 +416,18 @@ void P_SetThingPosition(mobj_t __far* thing)
 //
 
 //
-// P_BlockLinesIterator
+// P_BlockLines (CE: was P_BlockLinesIterator, now gets the number of the block)
 // The validcount flags are used to avoid checking lines
 // that are marked in multiple mapblocks,
 // so increment validcount before the first call
-// to P_BlockLinesIterator, then make one or more calls
+// to P_BlockLines, then make one or more calls
 // to it.
 //
 // killough 5/3/98: reformatted, cleaned up
 
-boolean P_BlockLinesIterator(int16_t x, int16_t y, boolean func(line_t __far*))
+static boolean P_BlockLines(uint16_t block, boolean func(line_t __far*))
 {
-
-    if (!(0 <= x && x < _g_bmapwidth && 0 <= y && y <_g_bmapheight))
-        return true;
-
-    const int16_t offset = _g_blockmap[y*_g_bmapwidth+x];
+    const int16_t offset = _g_blockmap[block];
     const int16_t __far* list = _g_blockmaplump+offset;     // original was reading         // phares
 
 
@@ -540,6 +542,8 @@ static boolean PIT_AddLineIntercepts(line_t __far* ld)
 //
 // killough 5/3/98: reformatted, cleaned up
 
+static int24_t tracex, tracey, tracedx, tracedy, tracelength; // of _g_trace; the last 3 are halved, so that the products fit
+
 static boolean PIT_AddThingIntercepts(mobj_t __far* thing)
 {
   fixed_t   x1, y1;
@@ -547,6 +551,19 @@ static boolean PIT_AddThingIntercepts(mobj_t __far* thing)
   int16_t       s1, s2;
   divline_t dl;
   fixed_t   frac;
+
+  // CE: P_PathTraverse is only asked for things to shoot at, and these don't stop a shot
+  if (thing == shootthing || !(thing->flags & MF_SHOOTABLE))
+    return true;
+
+  // CE: most things are nowhere near the line, which takes only 2 small multiplications to see. The corners are 1.42
+  // times the radius away, and rounding adds up to 9 units at the end of the longest trace.
+  int24_t beside = (HI16(thing->x) - tracex) * tracedy - (HI16(thing->y) - tracey) * tracedx;
+  if (beside < 0)
+    beside = -beside;
+  const uint8_t radius = HI16(thing->radius);
+  if (beside > (int24_t)(radius + radius / 2 + 12) * tracelength)
+    return true;
 
   // check a corner to corner crossection for hit
   if ((_g_trace.dx ^ _g_trace.dy) > 0)
@@ -593,28 +610,40 @@ static boolean PIT_AddThingIntercepts(mobj_t __far* thing)
 
 //
 // P_TraverseIntercepts
-// Returns true if the traverser function returns true
-// for all lines.
+// Calls the traverser function for the intercepts up to limit, from near to far.
+// Returns false if there is no need to go farther.
+//
+// CE: may be called more than once, with more intercepts added and a higher limit.
+// things is how many things are left, or -1 if it matters what is behind the last one.
 //
 
-static boolean P_TraverseIntercepts(traverser_t func)
+static int8_t things;
+
+static boolean P_TraverseIntercepts(traverser_t func, fixed_t limit)
 {
-  intercept_t *in = NULL;
-  int16_t count = intercept_p - intercepts;
-  while (count--)
+  while (intercept_p != intercepts)
     {
-      fixed_t dist = INT32_MAX;
-      intercept_t *scan;
-      for (scan = intercepts; scan < intercept_p; scan++)
-        if (scan->frac < dist)
-          dist = (in=scan)->frac;
-      if (dist > FRACUNIT)
+      intercept_t *in = intercepts;
+      for (intercept_t *scan = intercepts + 1; scan < intercept_p; scan++)
+        if (scan->frac < in->frac)
+          in = scan;
+      if (in->frac > limit)
         return true;    // checked everything in range
       if (!func(in))
         return false;           // don't bother going farther
-      in->frac = INT32_MAX;
+      if (!in->isaline && things > 0 && --things == 0)
+        return false;
+      *in = *--intercept_p;
     }
   return true;                  // everything was traversed
+}
+
+#define NO_BLOCK 0xffff
+
+// CE: how much of a trace is in one block, if it goes this far in that direction
+static fixed_t P_BlockLength(fixed_t distance)
+{
+  return ((uint32_t)MAPBLOCKUNITS << FRACBITS) / ((uint16_t)(distance >> FRACBITS) + 1); // never too much
 }
 
 //
@@ -636,6 +665,12 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
   int16_t     mapxstep, mapystep;
   int16_t     count;
 
+  // CE: The blocks along the trace, and how far along it each of them ends. The original collected everything first.
+  // This does one block at a time, so that it can stop at the first wall that is hit.
+  static uint16_t blocks[64];
+  static fixed_t ends[64];
+  fixed_t xend = 0, yend = 0, xendstep = 0, yendstep = 0;
+
   validcount++;
   intercept_p = intercepts;
 
@@ -649,6 +684,11 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
   _g_trace.y = y1;
   _g_trace.dx = x2 - x1;
   _g_trace.dy = y2 - y1;
+  tracex  = HI16(x1);
+  tracey  = HI16(y1);
+  tracedx = (int16_t)HI16(_g_trace.dx) >> 1;
+  tracedy = (int16_t)HI16(_g_trace.dy) >> 1;
+  tracelength = (tracedx < 0 ? -tracedx : tracedx) + (tracedy < 0 ? -tracedy : tracedy) + 2;
 
   x1 -= _g_bmaporgx;
   y1 -= _g_bmaporgy;
@@ -666,6 +706,8 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
     fixed_t partial = FRACUNIT - ((x1>>MAPBTOFRAC)&(FRACUNIT-1));
     ystep = FixedApproxDiv (y2-y1,x2-x1);
     yintercept = (y1>>MAPBTOFRAC) + FixedMul3216(ystep, partial);
+    xendstep = P_BlockLength(x2-x1);
+    xend = FixedMul3216(xendstep, partial);
   }
   else if (xt2 < xt1)
   {
@@ -673,6 +715,8 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
     fixed_t partial = (x1>>MAPBTOFRAC)&(FRACUNIT-1);
     ystep = FixedApproxDiv (y2-y1,x1-x2);
     yintercept = (y1>>MAPBTOFRAC) + FixedMul3216(ystep, partial);
+    xendstep = P_BlockLength(x1-x2);
+    xend = FixedMul3216(xendstep, partial);
   }
   else // xt2 == xt1
   {
@@ -688,6 +732,8 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
     fixed_t partial = FRACUNIT - ((y1>>MAPBTOFRAC)&(FRACUNIT-1));
     xstep = FixedApproxDiv (x2-x1,y2-y1);
     xintercept = (x1>>MAPBTOFRAC) + FixedMul3216(xstep, partial);
+    yendstep = P_BlockLength(y2-y1);
+    yend = FixedMul3216(yendstep, partial);
   }
   else if (yt2 < yt1)
   {
@@ -695,6 +741,8 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
     fixed_t partial = (y1>>MAPBTOFRAC)&(FRACUNIT-1);
     xstep = FixedApproxDiv (x2-x1,y1-y2);
     xintercept = (x1>>MAPBTOFRAC) + FixedMul3216(xstep, partial);
+    yendstep = P_BlockLength(y1-y2);
+    yend = FixedMul3216(yendstep, partial);
   }
   else // yt2 == yt1
   {
@@ -711,32 +759,54 @@ boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
   mapx = xt1;
   mapy = yt1;
 
-  for (count = 0; count < 64; count++)
+  fixed_t end = 0;
+  for (count = 0; count < 64; )
     {
-      if (flags & PT_ADDLINES)
-        if (!P_BlockLinesIterator(mapx, mapy,PIT_AddLineIntercepts))
-          return false; // early out
+      blocks[count] = 0 <= mapx && mapx < _g_bmapwidth && 0 <= mapy && mapy < _g_bmapheight ? mapy*_g_bmapwidth+mapx : NO_BLOCK;
 
       if (flags & PT_ADDTHINGS)
         if (!P_BlockThingsIterator(mapx, mapy,PIT_AddThingIntercepts))
           return false; // early out
 
-      if (mapx == xt2 && mapy == yt2)
-        break;
-
+      const boolean last = mapx == xt2 && mapy == yt2;
       if ((yintercept >> FRACBITS) == mapy)
         {
           yintercept += ystep;
           mapx += mapxstep;
+          end = xend;
+          xend += xendstep;
         }
       else
         if ((xintercept >> FRACBITS) == mapx)
           {
             xintercept += xstep;
             mapy += mapystep;
+            end = yend;
+            yend += yendstep;
           }
+      ends[count++] = end;
+      if (last)
+        break;
     }
 
-  // go through the sorted list
-  return P_TraverseIntercepts(trav);
+  things = -1;
+  if (flags & PT_AIM)
+    {
+      things = intercept_p - intercepts;
+      if (things == 0)
+        return true;    // nothing to aim at
+    }
+
+  for (int16_t i = 0; i < count; i++)
+    {
+      if (blocks[i] != NO_BLOCK && !P_BlockLines(blocks[i], PIT_AddLineIntercepts))
+        return false; // early out
+
+      // What is in the next blocks is farther away, give or take a rounding error. That is too much for the very
+      // short traces of sliding along a wall.
+      if ((flags & PT_ADDTHINGS) && !P_TraverseIntercepts(trav, ends[i] - FRACUNIT / 64))
+        return false;
+    }
+
+  return P_TraverseIntercepts(trav, FRACUNIT);
 }
